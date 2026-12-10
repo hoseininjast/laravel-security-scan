@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
+html,body{margin:0}
+.b{width:1280px;height:640px;box-sizing:border-box;position:relative;overflow:hidden;
+  background:radial-gradient(700px 420px at 8% 0%,rgba(255,45,32,.42),transparent 65%),radial-gradient(800px 460px at 100% 100%,rgba(88,101,242,.38),transparent 60%),#0B1020;
+  display:flex;align-items:center;padding:0 72px;gap:56px;font-family:-apple-system,"SF Pro Display",system-ui,sans-serif;color:#F0F6FC}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(ellipse at 70% 50%,#000 20%,transparent 75%)}
+.logo{width:250px;height:250px;flex:none;filter:drop-shadow(0 18px 40px rgba(255,45,32,.45));position:relative}
+.txt{position:relative}
+h1{margin:0;font-size:62px;letter-spacing:-1.5px;font-weight:800;line-height:1.05}
+h1 span{background:linear-gradient(90deg,#FF6A4D,#FF2D20);-webkit-background-clip:text;color:transparent}
+p{margin:16px 0 26px;font-size:23px;color:#AEB8C7;line-height:1.4;max-width:760px}
+.cmd{display:inline-flex;align-items:center;gap:12px;background:rgba(13,17,23,.85);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:13px 20px;font:18px "SF Mono",Menlo,monospace;color:#E6EDF3}
+.cmd b{color:#3FB950;font-weight:400}
+.pills{display:flex;gap:10px;margin-top:22px}
+.pill{font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:#C9D1D9;background:rgba(255,255,255,.04)}
+</style></head><body><div class="b"><div class="grid"></div>
+<img class="logo" src="../logo.svg">
+<div class="txt"><h1>Laravel <span>Security Scan</span></h1>
+<p>A read-only scanner for the configuration mistakes that turn into real incidents.</p>
+<div class="cmd"><b>$</b> php artisan security:scan</div>
+<div class="pills"><span class="pill">18 checks</span><span class="pill">Table · JSON · SARIF</span><span class="pill">CI ready</span><span class="pill">Laravel 10–13</span></div>
+</div></div></body></html>

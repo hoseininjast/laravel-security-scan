@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#FF00FF}body{font-family:-apple-system,system-ui,sans-serif}
+.wrap{display:inline-block;padding:44px 52px;background:radial-gradient(1200px 600px at 0% 0%,rgba(255,45,32,.35),transparent 60%),radial-gradient(900px 500px at 100% 100%,rgba(88,101,242,.30),transparent 60%),#0B1020}
+.win{background:#0D1117;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08);overflow:hidden;width:max-content}
+.bar{height:38px;background:#161B22;display:flex;align-items:center;padding:0 14px;gap:8px;border-bottom:1px solid #21262D}
+.dot{width:12px;height:12px;border-radius:50%}
+.t{color:#8B949E;font-size:13px;margin-left:14px;font-family:SFMono-Regular,Menlo,monospace}
+pre{margin:0;padding:18px 22px 22px;color:#C9D1D9;font:13px/1.22 "SF Mono",SFMono-Regular,Menlo,monospace;white-space:pre-wrap;width:121ch}
+.prompt{color:#3FB950} .w{color:#F0F6FC} .r{color:#FF6B5B} .y{color:#E3B341} .c{color:#39C5CF} .g{color:#6E7681} .gr{color:#3FB950}
+</style></head><body><div class="wrap"><div class="win"><div class="bar"><span class="dot" style="background:#FF5F57"></span><span class="dot" style="background:#FEBC2E"></span><span class="dot" style="background:#28C840"></span><span class="t">~/my-laravel-app</span></div>
+<pre><span class="prompt">$</span> <span class="w">php artisan security:scan --severity=medium</span>
+
+ <b class="w">Laravel Security Scan</b>  environment: <span class="y">production</span>  production checks: on  checks run: 18
+
+┌────────┬─────────────────┬────────────────────────────────────────────┬────────────────────────────────────────────┐
+│ ID     │ Severity        │ Finding                                    │ Location                                   │
+├────────┼─────────────────┼────────────────────────────────────────────┼────────────────────────────────────────────┤
+│ LSS001 │ <b class="r">HIGH</b>            │ APP_DEBUG is enabled in production         │ config/app.php                             │
+│ LSS010 │ <b class="r">HIGH</b>            │ Sensitive files inside public/             │ public/.env                                │
+│ LSS010 │ <b class="r">HIGH</b>            │ Sensitive files inside public/             │ public/backup.sql                          │
+│ LSS010 │ <b class="r">HIGH</b>            │ Sensitive files inside public/             │ public/info.php                            │
+│ LSS090 │ <b class="r">HIGH</b>            │ phpinfo or test/debug route exposed        │ app/Http/Controllers/DebugController.php:7 │
+│ LSS090 │ <b class="r">HIGH</b>            │ phpinfo or test/debug route exposed        │ routes/web.php:11                          │
+│ LSS010 │ <span class="y">MEDIUM</span>          │ Sensitive files inside public/             │ public/assets/laravel.log                  │
+│ LSS040 │ <span class="y">MEDIUM</span>          │ All proxies are trusted                    │ bootstrap/app.php                          │
+│ LSS060 │ <span class="y">MEDIUM</span>          │ Mass assignment protection disabled        │ app/Models/BaseModel.php:7                 │
+│ LSS060 │ <span class="y">MEDIUM</span>          │ Mass assignment protection disabled        │ app/Models/Post.php:7                      │
+│ LSS060 │ <span class="y">MEDIUM</span>          │ Mass assignment protection disabled        │ app/Providers/AppServiceProvider.php:12    │
+│ LSS070 │ <span class="y">MEDIUM</span> <span class="g">(review)</span> │ Raw SQL built with interpolation           │ app/Repositories/PostRepository.php:13     │
+│ LSS070 │ <span class="y">MEDIUM</span> <span class="g">(review)</span> │ Raw SQL built with interpolation           │ app/Repositories/PostRepository.php:14     │
+│ LSS070 │ <span class="y">MEDIUM</span> <span class="g">(review)</span> │ Raw SQL built with interpolation           │ app/Repositories/PostRepository.php:15     │
+│ LSS070 │ <span class="y">MEDIUM</span> <span class="g">(review)</span> │ Raw SQL built with interpolation           │ app/Repositories/PostRepository.php:21     │
+│ LSS070 │ <span class="y">MEDIUM</span> <span class="g">(review)</span> │ Raw SQL built with interpolation           │ app/Repositories/PostRepository.php:26     │
+│ LSS080 │ <span class="y">MEDIUM</span>          │ Authentication route without rate limiting │ app/Http/Controllers/AuthController.php:10 │
+│ LSS080 │ <span class="y">MEDIUM</span>          │ Authentication route without rate limiting │ app/Http/Controllers/AuthController.php:17 │
+│ LSS080 │ <span class="y">MEDIUM</span>          │ Authentication route without rate limiting │ routes/web.php:9                           │
+└────────┴─────────────────┴────────────────────────────────────────────┴────────────────────────────────────────────┘
+
+ <b class="r">HIGH</b> <b class="w">LSS010</b> Sensitive files inside public/
+   public/.env is publicly downloadable: environment file (credentials, APP_KEY).
+   <span class="g">at</span> public/.env
+   <span class="gr">Fix:</span> Move the file out of public/ (or delete it) and rotate any secret it contained. Make sure the web server document root is public/ and not the project root. The public/storage link should point to storage/app/public only.
+   <span class="g">Docs: https://laravel.com/docs/deployment#server-configuration</span>
+   <span class="g">Fingerprint: a31860d0c514d2ef</span>
+
+ <span class="y">MEDIUM</span> <span class="g">(review)</span> <b class="w">LSS070</b> Raw SQL built with interpolation
+   -&gt;whereRaw() is given a SQL string built from variables. Check that no user input reaches it unbound.
+   <span class="g">at</span> app/Repositories/PostRepository.php:13
+   <span class="gr">Fix:</span> Use bindings: -&gt;whereRaw(&#x27;price &gt; ?&#x27;, [$price]). For identifiers (column names, sort direction) that cannot be bound, validate against an allow-list first, e.g. in_array($column, [&#x27;name&#x27;, &#x27;created_at&#x27;], true).
+   <span class="g">Docs: https://laravel.com/docs/queries#raw-expressions</span>
+   <span class="g">Fingerprint: 6482e2ee0e56ade9</span>
+
+ <b class="w">Summary:</b> <span class="r">6 high</span>, <span class="y">13 medium</span>, 0 low, 4 below severity threshold</pre></div></div></body></html>

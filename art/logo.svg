@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Laravel Security Scan logo">
+  <defs>
+    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF5A3C"/>
+      <stop offset="1" stop-color="#E0161B"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".28"/>
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- shield -->
+  <path d="M64 6 L113 24 V60 C113 93 91 113 64 122 C37 113 15 93 15 60 V24 Z" fill="url(#shield)"/>
+  <path d="M64 6 L113 24 V60 C113 93 91 113 64 122 C37 113 15 93 15 60 V24 Z" fill="url(#shine)"/>
+  <path d="M64 15 L104 30 V60 C104 87 86 104 64 112 C42 104 24 87 24 60 V30 Z" fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="2"/>
+  <!-- magnifier -->
+  <circle cx="58" cy="58" r="21" fill="#0B1020" fill-opacity=".18" stroke="#FFFFFF" stroke-width="8"/>
+  <path d="M73.5 73.5 L89 89" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+  <!-- check inside the lens -->
+  <path d="M48 58.5 L55.5 66 L69 51.5" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
