@@ -11,6 +11,10 @@ or **Added** with the check ID.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-11
+
+First stable release.
+
 ### Added
 
 - `php artisan security:scan` with `--format=table|json|sarif`, `--severity=low|medium|high`, `--ci`,
@@ -36,4 +40,5 @@ or **Added** with the check ID.
   - LSS110 `composer audit` advisories and abandoned packages
 - Support for Laravel 10, 11, 12 and 13 on PHP 8.2+.
 
-[Unreleased]: https://github.com/hoseininjast/laravel-security-scan/commits/main
+[Unreleased]: https://github.com/hoseininjast/laravel-security-scan/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/hoseininjast/laravel-security-scan/releases/tag/v1.0.0
