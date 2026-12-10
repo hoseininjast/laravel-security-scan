@@ -148,9 +148,9 @@ final class RawQueryInterpolationCheck extends AbstractCheck
 
     private function isInterpolated(Node\Expr $expr): bool
     {
-        if ($expr instanceof Node\Scalar\Encapsed || $expr instanceof Node\Scalar\InterpolatedString) {
+        if ($expr instanceof Node\Scalar\InterpolatedString) {
             foreach ($expr->parts as $part) {
-                if (! $part instanceof Node\Scalar\EncapsedStringPart && ! $part instanceof Node\InterpolatedStringPart && ! $this->isSafe($part)) {
+                if (! $part instanceof Node\InterpolatedStringPart && ! $this->isSafe($part)) {
                     return true;
                 }
             }
@@ -177,8 +177,7 @@ final class RawQueryInterpolationCheck extends AbstractCheck
     /** True when the expression cannot carry attacker-controlled SQL. */
     private function isSafe(Node $expr): bool
     {
-        if ($expr instanceof Node\Scalar\String_ || $expr instanceof Node\Scalar\LNumber || $expr instanceof Node\Scalar\DNumber
-            || $expr instanceof Node\Scalar\Int_ || $expr instanceof Node\Scalar\Float_
+        if ($expr instanceof Node\Scalar\String_ || $expr instanceof Node\Scalar\Int_ || $expr instanceof Node\Scalar\Float_
             || $expr instanceof Node\Expr\ClassConstFetch || $expr instanceof Node\Expr\ConstFetch
             || $expr instanceof Node\Scalar\MagicConst) {
             return true;
@@ -192,8 +191,8 @@ final class RawQueryInterpolationCheck extends AbstractCheck
             return $this->isSafe($expr->left) && $this->isSafe($expr->right);
         }
 
-        if ($expr instanceof Node\Scalar\Encapsed || $expr instanceof Node\Scalar\InterpolatedString) {
-            return $expr instanceof Node\Expr && ! $this->isInterpolated($expr);
+        if ($expr instanceof Node\Scalar\InterpolatedString) {
+            return ! $this->isInterpolated($expr);
         }
 
         if ($expr instanceof Node\Expr\FuncCall && $expr->name instanceof Node\Name) {

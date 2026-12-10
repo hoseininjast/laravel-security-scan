@@ -81,19 +81,6 @@ final class CodeParser
 
     private function parser(): Parser
     {
-        if ($this->parser !== null) {
-            return $this->parser;
-        }
-
-        $factory = new ParserFactory;
-
-        // nikic/php-parser v5
-        if (method_exists($factory, 'createForNewestSupportedVersion')) {
-            return $this->parser = $factory->createForNewestSupportedVersion();
-        }
-
-        // nikic/php-parser v4
-        /** @phpstan-ignore-next-line */
-        return $this->parser = $factory->create(ParserFactory::PREFER_PHP7);
+        return $this->parser ??= (new ParserFactory)->createForNewestSupportedVersion();
     }
 }
