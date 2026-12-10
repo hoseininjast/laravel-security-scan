@@ -11,19 +11,23 @@ Every check has a stable ID. Severity is the default; some checks lower it for s
 | [LSS002](#lss002) | APP_KEY is missing or weak | high | no |
 | [LSS003](#lss003) | APP_ENV looks wrong | medium | no |
 | [LSS010](#lss010) | Sensitive files inside public/ | high | no |
+| [LSS011](#lss011) | Default filesystem disk is public | medium | no |
 | [LSS020](#lss020) | Insecure session cookie flags | medium | yes |
 | [LSS021](#lss021) | Risky session driver in production | low | yes |
 | [LSS030](#lss030) | CORS allows any origin with credentials | high | no |
+| [LSS031](#lss031) | CSRF protection disabled too broadly | high | no |
 | [LSS040](#lss040) | All proxies are trusted | medium | no |
 | [LSS050](#lss050) | Telescope exposed in production | high | yes |
 | [LSS051](#lss051) | Laravel Debugbar enabled in production | high | yes |
 | [LSS052](#lss052) | Ignition error page features enabled in production | high | yes |
+| [LSS053](#lss053) | Horizon, Pulse or Log Viewer exposed in production | high | yes |
 | [LSS060](#lss060) | Mass assignment protection disabled | medium | no |
 | [LSS061](#lss061) | Model declares neither $fillable nor $guarded | low | no |
 | [LSS070](#lss070) | Raw SQL built with interpolation | medium | no |
 | [LSS080](#lss080) | Authentication route without rate limiting | medium | no |
 | [LSS090](#lss090) | phpinfo or test/debug route exposed | high | no |
 | [LSS100](#lss100) | Weak password hashing settings | medium | yes |
+| [LSS101](#lss101) | Sanctum stateful domains or token expiry too permissive | medium | no |
 | [LSS110](#lss110) | Vulnerable or abandoned dependency (composer audit) | high | no |
 
 ## LSS001
@@ -85,6 +89,20 @@ Every check has a stable ID. Severity is the default; some checks lower it for s
 
 **Docs:** <https://laravel.com/docs/deployment#server-configuration>
 
+## LSS011
+
+**Default filesystem disk is public** · default severity: medium
+
+**Why it matters:** Files stored without naming a disk (Storage::put(), $request->file('x')->store()) go to the default disk. When that disk is public, uploaded documents, invoices and exports are reachable by anyone who guesses or finds their URL.
+
+**How to fix:** Make a private disk the default (FILESYSTEM_DISK=local, or an S3 disk without "visibility" => "public") and name the public disk explicitly where files really are public: $file->store('avatars', 'public').
+
+**Can false-positive when:**
+
+- The application only ever stores public assets (avatars, product images) and never private user files.
+
+**Docs:** <https://laravel.com/docs/filesystem#file-visibility>
+
 ## LSS020
 
 **Insecure session cookie flags** · default severity: medium · production only
@@ -128,6 +146,22 @@ Every check has a stable ID. Severity is the default; some checks lower it for s
 - An allowed_origins_patterns regex that looks broad but is anchored to your domain in a way this check does not recognise.
 
 **Docs:** <https://laravel.com/docs/routing#cors>
+
+## LSS031
+
+**CSRF protection disabled too broadly** · default severity: high
+
+**Why it matters:** CSRF protection stops other websites from submitting forms to your app with your users' session cookies. Exempting every route, or routes that change the account (login, password, profile, admin), lets any website a logged-in user visits act on their behalf.
+
+**How to fix:** Exempt only the exact routes that receive third-party callbacks (for example webhooks/stripe), and verify those callbacks with a signature instead. Keep CSRF verification in the "web" middleware group. Move token-authenticated API endpoints to routes/api.php rather than exempting them from CSRF.
+
+**Can false-positive when:**
+
+- An exempt path that matches a sensitive word (e.g. "user") but only receives signed third-party callbacks.
+- Routes authenticated only by API tokens (never by the session cookie) that live in the web routes file.
+- A custom CSRF middleware whose class name contains neither "Csrf" nor "RequestForgery" is not recognised in the web group.
+
+**Docs:** <https://laravel.com/docs/csrf#csrf-excluding-uris>
 
 ## LSS040
 
@@ -185,6 +219,22 @@ Every check has a stable ID. Severity is the default; some checks lower it for s
 - Runnable solutions are enabled but APP_DEBUG is false, so the solution routes are not registered. Reported at low severity in that case.
 
 **Docs:** <https://github.com/spatie/laravel-ignition>
+
+## LSS053
+
+**Horizon, Pulse or Log Viewer exposed in production** · default severity: high · production only
+
+**Why it matters:** Horizon, Pulse and Log Viewer show internal data (job payloads, queries, logs) and Horizon can retry or delete jobs. Outside the local environment each one is protected only by its gate; a gate that returns true, or only checks that someone is logged in, opens it to every visitor or every registered user.
+
+**How to fix:** Restrict the gate (viewHorizon, viewPulse, viewLogViewer) to specific staff, by email or role, in a service provider. If you do not use the dashboard in production, disable it there.
+
+**Can false-positive when:**
+
+- The gate delegates to a method or policy this static check cannot follow; then only a low "review" finding is reported.
+- The dashboard path is additionally protected at the web server or network level (VPN, IP allow-list).
+- Registration is closed and every account is staff, so "any logged-in user" is acceptable.
+
+**Docs:** <https://laravel.com/docs/horizon#dashboard-authorization>
 
 ## LSS060
 
@@ -275,6 +325,21 @@ Every check has a stable ID. Severity is the default; some checks lower it for s
 - The app stores no user passwords (e.g. SSO only), so the hasher is never used for passwords.
 
 **Docs:** <https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html>
+
+## LSS101
+
+**Sanctum stateful domains or token expiry too permissive** · default severity: medium
+
+**Why it matters:** Requests from a domain in sanctum.stateful are authenticated with the session cookie. A "*" entry treats every website as your own front end. Separately, with sanctum.expiration = null, personal access tokens stay valid forever, so a token leaked once (in logs, a browser extension, a repository) works until someone revokes it.
+
+**How to fix:** List only your own front-end hosts in SANCTUM_STATEFUL_DOMAINS. Set sanctum.expiration (minutes) to a lifetime that fits your clients, or give tokens an expires_at when creating them, and prune expired tokens with sanctum:prune-expired.
+
+**Can false-positive when:**
+
+- The app uses Sanctum only for SPA cookie authentication and never issues API tokens: the expiration setting is then irrelevant.
+- Tokens are created with an explicit expires_at, which this check cannot see.
+
+**Docs:** <https://laravel.com/docs/sanctum#token-expiration>
 
 ## LSS110
 

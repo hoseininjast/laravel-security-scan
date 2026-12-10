@@ -7,8 +7,7 @@ namespace Hoseininjast\SecurityScan\Checks;
 use Hoseininjast\SecurityScan\FindingKind;
 use Hoseininjast\SecurityScan\ScanContext;
 use Hoseininjast\SecurityScan\Severity;
-use PhpParser\Node;
-use PhpParser\NodeFinder;
+use Hoseininjast\SecurityScan\Support\GateAnalyzer;
 
 /**
  * Telescope records every request, query, job, mail and exception, including headers, cookies and
@@ -89,7 +88,7 @@ final class TelescopeCheck extends AbstractCheck
         }
 
         $providerFile = $context->classes->fileFor('App\\Providers\\TelescopeServiceProvider');
-        $verdict = $providerFile === null ? null : $this->gateVerdict($context, $providerFile);
+        $verdict = $providerFile === null ? null : GateAnalyzer::verdict($context, [$providerFile], 'viewTelescope', 'Telescope');
 
         if ($verdict === 'open') {
             yield $this->finding(
@@ -112,104 +111,5 @@ final class TelescopeCheck extends AbstractCheck
                 kind: FindingKind::Review,
             );
         }
-    }
-
-    /** @return 'open'|'any-user'|'restricted'|null */
-    private function gateVerdict(ScanContext $context, string $file): ?string
-    {
-        $ast = $context->parser->parseFile($file);
-
-        if ($ast === null) {
-            return null;
-        }
-
-        $finder = new NodeFinder;
-
-        /** @var list<Node\Expr\StaticCall> $calls */
-        $calls = $finder->find($ast, static fn (Node $n): bool => $n instanceof Node\Expr\StaticCall
-            && $n->class instanceof Node\Name
-            && in_array(strtolower($n->name instanceof Node\Identifier ? $n->name->toString() : ''), ['define', 'auth'], true));
-
-        foreach ($calls as $call) {
-            $method = strtolower((string) ($call->name instanceof Node\Identifier ? $call->name->toString() : ''));
-            $class = $call->class instanceof Node\Name ? $call->class->toString() : '';
-            $args = $call->getArgs();
-
-            if ($method === 'define' && str_ends_with($class, 'Gate')
-                && isset($args[0], $args[1]) && ($args[0]->value instanceof Node\Scalar\String_) && $args[0]->value->value === 'viewTelescope') {
-                return $this->closureVerdict($args[1]->value);
-            }
-
-            if ($method === 'auth' && str_ends_with($class, 'Telescope') && isset($args[0])) {
-                $verdict = $this->closureVerdict($args[0]->value);
-                if ($verdict === 'open') {
-                    return 'open';
-                }
-            }
-        }
-
-        // No gate defined in the app provider: Telescope's parent provider defines one with an empty
-        // allow-list, which denies everyone in non-local environments.
-        return 'restricted';
-    }
-
-    /** @return 'open'|'any-user'|'restricted'|null */
-    private function closureVerdict(Node\Expr $expr): ?string
-    {
-        $returned = null;
-
-        if ($expr instanceof Node\Expr\ArrowFunction) {
-            $returned = $expr->expr;
-        } elseif ($expr instanceof Node\Expr\Closure) {
-            $stmts = array_values(array_filter($expr->stmts, static fn (Node $s): bool => ! $s instanceof Node\Stmt\Nop));
-            if (count($stmts) === 1 && $stmts[0] instanceof Node\Stmt\Return_) {
-                $returned = $stmts[0]->expr;
-            }
-        }
-
-        if ($returned === null) {
-            return null;
-        }
-
-        if ($returned instanceof Node\Expr\ConstFetch && strtolower($returned->name->toString()) === 'true') {
-            return 'open';
-        }
-
-        if ($this->onlyChecksPresence($returned)) {
-            return 'any-user';
-        }
-
-        return 'restricted';
-    }
-
-    private function onlyChecksPresence(Node\Expr $expr): bool
-    {
-        // $user !== null, null !== $user, $user != null
-        if ($expr instanceof Node\Expr\BinaryOp\NotIdentical || $expr instanceof Node\Expr\BinaryOp\NotEqual) {
-            $isNull = static fn (Node\Expr $e): bool => $e instanceof Node\Expr\ConstFetch && strtolower($e->name->toString()) === 'null';
-
-            return ($expr->left instanceof Node\Expr\Variable && $isNull($expr->right))
-                || ($expr->right instanceof Node\Expr\Variable && $isNull($expr->left));
-        }
-
-        // (bool) $user, isset($user), ! is_null($user)
-        if ($expr instanceof Node\Expr\Cast\Bool_) {
-            return $expr->expr instanceof Node\Expr\Variable;
-        }
-
-        if ($expr instanceof Node\Expr\Isset_) {
-            return count($expr->vars) === 1 && $expr->vars[0] instanceof Node\Expr\Variable;
-        }
-
-        if ($expr instanceof Node\Expr\BooleanNot && $expr->expr instanceof Node\Expr\FuncCall
-            && $expr->expr->name instanceof Node\Name && strtolower($expr->expr->name->toString()) === 'is_null') {
-            return true;
-        }
-
-        // auth()->check()
-        return $expr instanceof Node\Expr\MethodCall && $expr->name instanceof Node\Identifier
-            && strtolower($expr->name->toString()) === 'check'
-            && $expr->var instanceof Node\Expr\FuncCall && $expr->var->name instanceof Node\Name
-            && strtolower($expr->var->name->toString()) === 'auth';
     }
 }
