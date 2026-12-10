@@ -94,11 +94,18 @@ describe('LSS101 Sanctum', function () {
     it('flags a wildcard stateful domain and tokens that never expire', function () {
         config(['sanctum.stateful' => ['localhost', '*'], 'sanctum.expiration' => null]);
 
-        $findings = $this->runCheck(new SanctumCheck, $this->fixtureContext('secure', ['providers' => [SANCTUM]]));
+        $findings = $this->runCheck(new SanctumCheck, $this->fixtureContext('insecure', ['providers' => [SANCTUM]]));
 
         expect(findingKeys($findings))->toBe(['stateful-wildcard', 'no-expiration'])
+            ->and($findings[1]->message)->toContain('app/Http/Controllers/Api/TokenController.php:11')
             ->and($findings[1]->kind)->toBe(FindingKind::Review)
             ->and($findings[1]->severity)->toBe(Severity::Low);
+    });
+
+    it('does not report token expiry when the app never issues tokens', function () {
+        config(['sanctum.stateful' => ['localhost'], 'sanctum.expiration' => null]);
+
+        expect($this->runCheck(new SanctumCheck, $this->fixtureContext('secure', ['providers' => [SANCTUM]])))->toBeEmpty();
     });
 
     it('accepts explicit domains and an expiry', function () {

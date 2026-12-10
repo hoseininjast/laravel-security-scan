@@ -7,6 +7,9 @@ namespace Hoseininjast\SecurityScan\Checks;
 use Hoseininjast\SecurityScan\FindingKind;
 use Hoseininjast\SecurityScan\ScanContext;
 use Hoseininjast\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\Support\Ast;
+use PhpParser\Node;
+use PhpParser\NodeFinder;
 
 /**
  * Sanctum configuration: a wildcard in the stateful domains list, and API tokens that never expire.
@@ -53,7 +56,7 @@ final class SanctumCheck extends AbstractCheck
     {
         return [
             'The app uses Sanctum only for SPA cookie authentication and never issues API tokens: the expiration setting is then irrelevant.',
-            'Tokens are created with an explicit expires_at, which this check cannot see.',
+            'Tokens are created with an explicit expires_at (the third argument of createToken()), which this check does not read.',
         ];
     }
 
@@ -78,14 +81,34 @@ final class SanctumCheck extends AbstractCheck
             }
         }
 
-        if ($context->config('sanctum.expiration') === null) {
+        // Only relevant when the application actually issues tokens: stock skeletons ship Sanctum
+        // with expiration = null even when no token is ever created.
+        $issuer = $context->config('sanctum.expiration') === null ? $this->firstTokenIssuer($context) : null;
+
+        if ($issuer !== null) {
             yield $this->finding(
-                'sanctum.expiration is null: personal access tokens never expire.',
+                "sanctum.expiration is null and the app issues tokens ({$issuer['file']}:{$issuer['line']}): personal access tokens never expire.",
                 'no-expiration',
                 severity: Severity::Low,
                 file: 'config/sanctum.php',
                 kind: FindingKind::Review,
             );
         }
+    }
+
+    /** @return array{file: string, line: int}|null first ->createToken() call in application code */
+    private function firstTokenIssuer(ScanContext $context): ?array
+    {
+        $finder = new NodeFinder;
+
+        foreach ($context->parser->phpFiles($context->codePaths) as $file) {
+            $call = $finder->findFirst($context->parser->parseFile($file) ?? [], static fn (Node $n): bool => $n instanceof Node\Expr\MethodCall && Ast::callName($n) === 'createtoken');
+
+            if ($call !== null) {
+                return ['file' => $context->relativePath($file), 'line' => $call->getStartLine()];
+            }
+        }
+
+        return null;
     }
 }

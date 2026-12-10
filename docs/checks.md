@@ -353,7 +353,7 @@ Every check has a stable ID. Severity is the default; some checks lower it for s
 **Can false-positive when:**
 
 - The app uses Sanctum only for SPA cookie authentication and never issues API tokens: the expiration setting is then irrelevant.
-- Tokens are created with an explicit expires_at, which this check cannot see.
+- Tokens are created with an explicit expires_at (the third argument of createToken()), which this check does not read.
 
 **Docs:** <https://laravel.com/docs/sanctum#token-expiration>
 

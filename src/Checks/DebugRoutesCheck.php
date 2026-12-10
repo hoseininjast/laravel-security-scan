@@ -62,11 +62,15 @@ final class DebugRoutesCheck extends AbstractCheck
             $uri = trim($route->uri(), '/');
             $label = implode('|', array_diff($route->methods(), ['HEAD'])).' /'.$uri;
 
+            // Ignition registers these routes whenever it is installed, but its middleware answers 404
+            // unless debug mode is on. They are reachable only with APP_DEBUG=true.
             if (str_starts_with($uri, '_ignition/')) {
-                yield $this->finding(
-                    "{$label} is registered: Ignition's debug endpoints are reachable.",
-                    'ignition:'.$uri,
-                );
+                if ($context->isProduction() && filter_var($context->config('app.debug', false), FILTER_VALIDATE_BOOL)) {
+                    yield $this->finding(
+                        "{$label} is reachable: Ignition's debug endpoints answer while APP_DEBUG is on in production.",
+                        'ignition:'.$uri,
+                    );
+                }
 
                 continue;
             }

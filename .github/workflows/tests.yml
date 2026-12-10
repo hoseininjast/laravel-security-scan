@@ -97,3 +97,57 @@ jobs:
           coverage: none
       - run: composer update --prefer-dist --no-interaction --no-progress
       - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress --error-format=github
+
+  # Installs the package into a stock `laravel new` skeleton of each major and expects no findings,
+  # in local and in a hardened production setup. Catches false positives on real applications.
+  fresh-app:
+    name: Fresh Laravel ${{ matrix.laravel }} app reports nothing
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { laravel: '10', php: '8.3' }
+          - { laravel: '11', php: '8.4' }
+          - { laravel: '12', php: '8.4' }
+          - { laravel: '13', php: '8.5' }
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: package
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, tokenizer, json, fileinfo, pdo_sqlite
+          coverage: none
+          tools: composer:v2
+
+      - name: Create the application
+        run: |
+          composer config --global audit.block-insecure false
+          composer create-project "laravel/laravel:^${{ matrix.laravel }}.0" app --prefer-dist --no-interaction --no-progress --no-scripts
+          cd app
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      - name: Install this package from the checkout
+        working-directory: app
+        run: |
+          composer config repositories.local '{"type": "path", "url": "../package", "options": {"symlink": true}}'
+          composer require --dev "hoseininjast/laravel-security-scan:*@dev" -W --no-interaction --no-progress
+
+      - name: Scan (local)
+        working-directory: app
+        run: php artisan security:scan --ci --severity=low --no-composer-audit
+
+      - name: Scan (production, hardened)
+        working-directory: app
+        env:
+          APP_ENV: production
+          APP_DEBUG: 'false'
+          SESSION_SECURE_COOKIE: 'true'
+        run: php artisan security:scan --ci --severity=low --no-composer-audit

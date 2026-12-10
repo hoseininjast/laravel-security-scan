@@ -91,11 +91,17 @@ describe('LSS090 phpinfo and test routes', function () {
         expect($keys)->toEqualCanonicalizing(['phpinfo:phpinfo', 'phpinfo:server-info']);
     });
 
-    it('flags Ignition endpoints', function () {
+    it('flags Ignition endpoints only in production with debug mode on', function () {
         Route::post('/_ignition/execute-solution', fn () => 'ok');
 
+        expect($this->runCheck(new DebugRoutesCheck, $this->fixtureContext('secure')))->toBeEmpty()
+            ->and($this->runCheck(new DebugRoutesCheck, $this->fixtureContext('secure', ['env' => 'local'])))->toBeEmpty();
+
+        config(['app.debug' => true]);
+
         expect(findingKeys($this->runCheck(new DebugRoutesCheck, $this->fixtureContext('secure'))))
-            ->toBe(['ignition:_ignition/execute-solution']);
+            ->toBe(['ignition:_ignition/execute-solution'])
+            ->and($this->runCheck(new DebugRoutesCheck, $this->fixtureContext('secure', ['env' => 'local'])))->toBeEmpty();
     });
 
     it('does not flag ordinary routes that merely start with "test"', function () {
