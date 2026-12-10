@@ -6,6 +6,8 @@ use Hoseininjast\SecurityScan\Checks\AuthRouteThrottleCheck;
 use Hoseininjast\SecurityScan\Checks\DebugRoutesCheck;
 use Hoseininjast\SecurityScan\FindingKind;
 use Hoseininjast\SecurityScan\Severity;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 
 describe('LSS080 auth routes without throttle', function () {
@@ -53,6 +55,32 @@ describe('LSS090 phpinfo and test routes', function () {
             ->and($byKey['phpinfo:server-info']->file)->toBe('app/Http/Controllers/DebugController.php')
             ->and($byKey['test-route:test']->severity)->toBe(Severity::Low)
             ->and($byKey['test-route:test']->kind)->toBe(FindingKind::Review);
+    });
+
+    it('reads closures from cached routes as text, without unserializing them', function () {
+        $route = Route::get('/cached-info', fn () => phpinfo());
+        $route->prepareForSerialization();
+
+        expect($route->getAction('uses'))->toBeString();
+
+        $findings = $this->runCheck(new DebugRoutesCheck, $this->fixtureContext('secure'));
+
+        expect(findingKeys($findings))->toBe(['phpinfo:cached-info'])
+            ->and($findings[0]->file)->toBe('bootstrap/cache/routes-v7.php')
+            ->and($findings[0]->line)->toBeNull();
+    });
+
+    it('reads throttling and form request types from cached route closures', function () {
+        $route = Route::post('/login', fn (Request $request) => 'ok')->name('login');
+        $route->prepareForSerialization();
+
+        $findings = $this->runCheck(new AuthRouteThrottleCheck, $this->fixtureContext('secure'));
+        expect(findingKeys($findings))->toBe(['route:login']);
+
+        $limited = Route::post('/register', fn () => RateLimiter::attempt('r', 5, fn () => 1))->name('register');
+        $limited->prepareForSerialization();
+
+        expect(findingKeys($this->runCheck(new AuthRouteThrottleCheck, $this->fixtureContext('secure'))))->toBe(['route:login']);
     });
 
     it('only reports test-looking routes in production', function () {

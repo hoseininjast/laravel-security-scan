@@ -198,6 +198,7 @@ Every check has a stable ID. Severity is the default; some checks lower it for s
 
 - The model is only ever filled from validated/whitelisted arrays ($request->validated(), $request->only()). This is a valid, deliberate style; baseline the finding.
 - Model::unguard() inside code that only runs in seeders or console commands.
+- The high-severity variant matches $request->all() by name: a variable called $request that holds a filtered array is reported too.
 
 **Docs:** <https://laravel.com/docs/eloquent#mass-assignment>
 

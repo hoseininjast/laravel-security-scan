@@ -57,7 +57,8 @@ abstract class TestCase extends Orchestra
         // Fixture classes are not autoloadable: map them for the locator by parsing.
         $classes = new ClassLocator;
         foreach ($parser->phpFiles([$base.'/app']) as $file) {
-            foreach (Ast::classes($parser->parseFile($file) ?? []) as $class) {
+            $ast = $parser->parseFile($file) ?? [];
+            foreach ([...Ast::classes($ast), ...Ast::traits($ast)] as $class) {
                 $classes->register(Ast::className($class), $file);
             }
         }

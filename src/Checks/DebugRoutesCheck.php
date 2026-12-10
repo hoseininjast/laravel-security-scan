@@ -78,7 +78,7 @@ final class DebugRoutesCheck extends AbstractCheck
                     "{$label} calls phpinfo().",
                     'phpinfo:'.$uri,
                     file: $context->relativePath($source->file),
-                    line: $source->startLine,
+                    line: $source->startLine ?: null,
                 );
 
                 continue;
@@ -90,7 +90,7 @@ final class DebugRoutesCheck extends AbstractCheck
                     'test-route:'.$uri,
                     severity: Severity::Low,
                     file: $source !== null ? $context->relativePath($source->file) : null,
-                    line: $source?->startLine,
+                    line: $source?->startLine ?: null,
                     kind: FindingKind::Review,
                 );
             }
