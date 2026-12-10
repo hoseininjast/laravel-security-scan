@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Hoseininjast\SecurityScan;
 
-use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Routing\Router;
 use Hoseininjast\SecurityScan\Support\ClassLocator;
 use Hoseininjast\SecurityScan\Support\CodeParser;
 use Hoseininjast\SecurityScan\Support\ComposerAuditRunner;
 use Hoseininjast\SecurityScan\Support\ProcessComposerAuditRunner;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Routing\Router;
 
 final class ScanContextFactory
 {

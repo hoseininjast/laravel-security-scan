@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Hoseininjast\SecurityScan\Checks;
 
-use Illuminate\Routing\Route;
 use Hoseininjast\SecurityScan\ScanContext;
 use Hoseininjast\SecurityScan\Severity;
 use Hoseininjast\SecurityScan\Support\RouteActionSource;
+use Illuminate\Routing\Route;
 
 /**
  * Login, registration, password reset and 2FA routes that accept POST without any rate limiting.

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Hoseininjast\SecurityScan\Checks;
 
-use Symfony\Component\Finder\Finder;
 use Hoseininjast\SecurityScan\Finding;
 use Hoseininjast\SecurityScan\ScanContext;
 use Hoseininjast\SecurityScan\Severity;
+use Symfony\Component\Finder\Finder;
 
 /**
  * Looks for files under public/ that should never be served by the web server.

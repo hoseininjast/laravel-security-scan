@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Hoseininjast\SecurityScan\Formatters;
 
-use Symfony\Component\Console\Output\OutputInterface;
 use Hoseininjast\SecurityScan\Contracts\Check;
 use Hoseininjast\SecurityScan\Finding;
 use Hoseininjast\SecurityScan\FindingKind;
 use Hoseininjast\SecurityScan\ScanResult;
+use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * SARIF 2.1.0 output, suitable for GitHub code scanning (github/codeql-action/upload-sarif).

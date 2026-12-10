@@ -4,12 +4,6 @@ declare(strict_types=1);
 
 namespace Hoseininjast\SecurityScan\Console;
 
-use Illuminate\Console\Command;
-use Illuminate\Contracts\Http\Kernel as HttpKernel;
-use InvalidArgumentException;
-use Symfony\Component\Console\Output\ConsoleOutputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
-use Throwable;
 use Hoseininjast\SecurityScan\Baseline;
 use Hoseininjast\SecurityScan\Formatters\Formatter;
 use Hoseininjast\SecurityScan\Formatters\JsonFormatter;
@@ -18,6 +12,12 @@ use Hoseininjast\SecurityScan\Formatters\TableFormatter;
 use Hoseininjast\SecurityScan\ScanContextFactory;
 use Hoseininjast\SecurityScan\Scanner;
 use Hoseininjast\SecurityScan\Severity;
+use Illuminate\Console\Command;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use InvalidArgumentException;
+use Symfony\Component\Console\Output\ConsoleOutputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+use Throwable;
 
 final class SecurityScanCommand extends Command
 {

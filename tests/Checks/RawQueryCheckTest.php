@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Illuminate\Filesystem\Filesystem;
 use Hoseininjast\SecurityScan\Checks\RawQueryInterpolationCheck;
 use Hoseininjast\SecurityScan\FindingKind;
 use Hoseininjast\SecurityScan\ScanContext;
+use Illuminate\Filesystem\Filesystem;
 
 it('flags interpolation, concatenation and sprintf in raw SQL as review items', function () {
     $findings = $this->runCheck(new RawQueryInterpolationCheck, $this->fixtureContext('insecure'));

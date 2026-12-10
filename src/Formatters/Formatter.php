@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Hoseininjast\SecurityScan\Formatters;
 
-use Symfony\Component\Console\Output\OutputInterface;
 use Hoseininjast\SecurityScan\ScanResult;
+use Symfony\Component\Console\Output\OutputInterface;
 
 interface Formatter
 {

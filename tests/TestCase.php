@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Hoseininjast\SecurityScan\Tests;
 
-use Illuminate\Http\Middleware\TrustProxies;
-use Orchestra\Testbench\TestCase as Orchestra;
 use Hoseininjast\SecurityScan\Contracts\Check;
 use Hoseininjast\SecurityScan\Finding;
 use Hoseininjast\SecurityScan\ScanContext;
@@ -14,6 +12,8 @@ use Hoseininjast\SecurityScan\Support\Ast;
 use Hoseininjast\SecurityScan\Support\ClassLocator;
 use Hoseininjast\SecurityScan\Support\CodeParser;
 use Hoseininjast\SecurityScan\Support\ComposerAuditRunner;
+use Illuminate\Http\Middleware\TrustProxies;
+use Orchestra\Testbench\TestCase as Orchestra;
 
 abstract class TestCase extends Orchestra
 {

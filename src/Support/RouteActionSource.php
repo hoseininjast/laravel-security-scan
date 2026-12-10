@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Hoseininjast\SecurityScan\Support;
 
 use Closure;
+use Hoseininjast\SecurityScan\ScanContext;
 use Illuminate\Routing\Route;
 use PhpParser\Node;
 use ReflectionFunction;
-use Hoseininjast\SecurityScan\ScanContext;
 
 /**
  * Finds the source code of a route's action WITHOUT executing it: closures via reflection metadata

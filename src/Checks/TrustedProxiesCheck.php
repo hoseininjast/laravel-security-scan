@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Hoseininjast\SecurityScan\Checks;
 
-use PhpParser\Node;
-use ReflectionClass;
 use Hoseininjast\SecurityScan\ScanContext;
 use Hoseininjast\SecurityScan\Severity;
 use Hoseininjast\SecurityScan\Support\Ast;
+use PhpParser\Node;
+use ReflectionClass;
 
 /**
  * Detects "trust every proxy" in the places Laravel configures it:

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Hoseininjast\SecurityScan;
 
-use Illuminate\Support\ServiceProvider;
 use Hoseininjast\SecurityScan\Console\SecurityScanCommand;
+use Illuminate\Support\ServiceProvider;
 
 final class SecurityScanServiceProvider extends ServiceProvider
 {

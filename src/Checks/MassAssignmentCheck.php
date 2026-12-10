@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Hoseininjast\SecurityScan\Checks;
 
-use PhpParser\Node;
-use PhpParser\NodeFinder;
 use Hoseininjast\SecurityScan\Finding;
 use Hoseininjast\SecurityScan\ScanContext;
 use Hoseininjast\SecurityScan\Severity;
 use Hoseininjast\SecurityScan\Support\EloquentModels;
+use PhpParser\Node;
+use PhpParser\NodeFinder;
 
 /**
  * Models with `protected $guarded = []` (or #[Unguarded]) and no $fillable allow-list, plus

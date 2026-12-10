@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Hoseininjast\SecurityScan;
 
-use Throwable;
 use Hoseininjast\SecurityScan\Contracts\Check;
+use Throwable;
 
 final class Scanner
 {

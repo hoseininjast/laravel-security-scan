@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Hoseininjast\SecurityScan\Checks;
 
-use PhpParser\Node;
-use PhpParser\NodeFinder;
 use Hoseininjast\SecurityScan\FindingKind;
 use Hoseininjast\SecurityScan\ScanContext;
 use Hoseininjast\SecurityScan\Severity;
 use Hoseininjast\SecurityScan\Support\Ast;
+use PhpParser\Node;
+use PhpParser\NodeFinder;
 
 /**
  * Static heuristic: raw SQL methods whose SQL argument is built with variable interpolation,

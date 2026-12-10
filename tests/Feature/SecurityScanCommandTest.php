@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Illuminate\Support\Facades\Artisan;
 use Hoseininjast\SecurityScan\Formatters\SarifFormatter;
 use Hoseininjast\SecurityScan\Scanner;
+use Illuminate\Support\Facades\Artisan;
 
 beforeEach(function () {
     // Point the command at the insecure fixture app's code; keep config focused and deterministic.

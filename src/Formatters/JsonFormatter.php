@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Hoseininjast\SecurityScan\Formatters;
 
-use Symfony\Component\Console\Output\OutputInterface;
 use Hoseininjast\SecurityScan\Contracts\Check;
 use Hoseininjast\SecurityScan\ScanResult;
+use Symfony\Component\Console\Output\OutputInterface;
 
 final class JsonFormatter implements Formatter
 {

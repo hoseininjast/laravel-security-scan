@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Hoseininjast\SecurityScan\Checks;
 
-use PhpParser\Node;
-use PhpParser\NodeFinder;
 use Hoseininjast\SecurityScan\FindingKind;
 use Hoseininjast\SecurityScan\ScanContext;
 use Hoseininjast\SecurityScan\Severity;
+use PhpParser\Node;
+use PhpParser\NodeFinder;
 
 /**
  * Telescope records every request, query, job, mail and exception, including headers, cookies and
