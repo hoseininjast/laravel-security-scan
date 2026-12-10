@@ -10,3 +10,6 @@
 /pint.json          export-ignore
 /CONTRIBUTING.md    export-ignore
 /tools  export-ignore
+/art               export-ignore
+/testbench.yaml    export-ignore
+/README.fa.md      export-ignore
