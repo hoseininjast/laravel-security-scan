@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use YourVendor\SecurityScan\Checks\MassAssignmentCheck;
-use YourVendor\SecurityScan\Checks\UndeclaredMassAssignmentCheck;
-use YourVendor\SecurityScan\FindingKind;
+use Hoseininjast\SecurityScan\Checks\MassAssignmentCheck;
+use Hoseininjast\SecurityScan\Checks\UndeclaredMassAssignmentCheck;
+use Hoseininjast\SecurityScan\FindingKind;
 
 describe('LSS060 mass assignment', function () {
     it('flags $guarded = [] directly, via a base class, and Model::unguard()', function () {

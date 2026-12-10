@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Checks;
+namespace Hoseininjast\SecurityScan\Checks;
 
 use Symfony\Component\Finder\Finder;
-use YourVendor\SecurityScan\Finding;
-use YourVendor\SecurityScan\ScanContext;
-use YourVendor\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\Finding;
+use Hoseininjast\SecurityScan\ScanContext;
+use Hoseininjast\SecurityScan\Severity;
 
 /**
  * Looks for files under public/ that should never be served by the web server.

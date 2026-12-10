@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Checks;
+namespace Hoseininjast\SecurityScan\Checks;
 
-use YourVendor\SecurityScan\Contracts\Check;
-use YourVendor\SecurityScan\Finding;
-use YourVendor\SecurityScan\FindingKind;
-use YourVendor\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\Contracts\Check;
+use Hoseininjast\SecurityScan\Finding;
+use Hoseininjast\SecurityScan\FindingKind;
+use Hoseininjast\SecurityScan\Severity;
 
 abstract class AbstractCheck implements Check
 {

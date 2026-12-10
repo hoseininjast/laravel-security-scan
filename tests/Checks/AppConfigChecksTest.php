@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use YourVendor\SecurityScan\Checks\AppDebugCheck;
-use YourVendor\SecurityScan\Checks\AppEnvCheck;
-use YourVendor\SecurityScan\Checks\AppKeyCheck;
-use YourVendor\SecurityScan\FindingKind;
-use YourVendor\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\Checks\AppDebugCheck;
+use Hoseininjast\SecurityScan\Checks\AppEnvCheck;
+use Hoseininjast\SecurityScan\Checks\AppKeyCheck;
+use Hoseininjast\SecurityScan\FindingKind;
+use Hoseininjast\SecurityScan\Severity;
 
 describe('LSS001 APP_DEBUG', function () {
     it('flags debug mode in production', function () {

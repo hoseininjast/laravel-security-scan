@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan;
+namespace Hoseininjast\SecurityScan;
 
 use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Routing\Router;
-use YourVendor\SecurityScan\Support\ClassLocator;
-use YourVendor\SecurityScan\Support\CodeParser;
-use YourVendor\SecurityScan\Support\ComposerAuditRunner;
+use Hoseininjast\SecurityScan\Support\ClassLocator;
+use Hoseininjast\SecurityScan\Support\CodeParser;
+use Hoseininjast\SecurityScan\Support\ComposerAuditRunner;
 
 /**
  * Everything a check is allowed to look at. Paths are absolute and have no trailing slash.

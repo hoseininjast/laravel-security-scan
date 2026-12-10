@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
-use YourVendor\SecurityScan\Formatters\SarifFormatter;
-use YourVendor\SecurityScan\Scanner;
+use Hoseininjast\SecurityScan\Formatters\SarifFormatter;
+use Hoseininjast\SecurityScan\Scanner;
 
 beforeEach(function () {
     // Point the command at the insecure fixture app's code; keep config focused and deterministic.

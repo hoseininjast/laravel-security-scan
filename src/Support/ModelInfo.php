@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Support;
+namespace Hoseininjast\SecurityScan\Support;
 
 final class ModelInfo
 {

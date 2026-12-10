@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Checks;
+namespace Hoseininjast\SecurityScan\Checks;
 
 use Illuminate\Routing\Route;
-use YourVendor\SecurityScan\ScanContext;
-use YourVendor\SecurityScan\Severity;
-use YourVendor\SecurityScan\Support\RouteActionSource;
+use Hoseininjast\SecurityScan\ScanContext;
+use Hoseininjast\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\Support\RouteActionSource;
 
 /**
  * Login, registration, password reset and 2FA routes that accept POST without any rate limiting.

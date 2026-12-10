@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Checks;
+namespace Hoseininjast\SecurityScan\Checks;
 
-use YourVendor\SecurityScan\FindingKind;
-use YourVendor\SecurityScan\ScanContext;
-use YourVendor\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\FindingKind;
+use Hoseininjast\SecurityScan\ScanContext;
+use Hoseininjast\SecurityScan\Severity;
 
 /**
  * Catches APP_ENV values that are probably wrong:

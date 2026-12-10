@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Filesystem\Filesystem;
-use YourVendor\SecurityScan\Checks\RawQueryInterpolationCheck;
-use YourVendor\SecurityScan\FindingKind;
-use YourVendor\SecurityScan\ScanContext;
+use Hoseininjast\SecurityScan\Checks\RawQueryInterpolationCheck;
+use Hoseininjast\SecurityScan\FindingKind;
+use Hoseininjast\SecurityScan\ScanContext;
 
 it('flags interpolation, concatenation and sprintf in raw SQL as review items', function () {
     $findings = $this->runCheck(new RawQueryInterpolationCheck, $this->fixtureContext('insecure'));

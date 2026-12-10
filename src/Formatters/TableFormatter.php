@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Formatters;
+namespace Hoseininjast\SecurityScan\Formatters;
 
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Output\OutputInterface;
-use YourVendor\SecurityScan\Finding;
-use YourVendor\SecurityScan\FindingKind;
-use YourVendor\SecurityScan\ScanResult;
-use YourVendor\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\Finding;
+use Hoseininjast\SecurityScan\FindingKind;
+use Hoseininjast\SecurityScan\ScanResult;
+use Hoseininjast\SecurityScan\Severity;
 
 final class TableFormatter implements Formatter
 {

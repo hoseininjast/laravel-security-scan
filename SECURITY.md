@@ -12,7 +12,7 @@
 **Please do not report security vulnerabilities through public GitHub issues, discussions or pull requests.**
 
 Report them privately through GitHub's
-[private vulnerability reporting](https://github.com/your-vendor/laravel-security-scan/security/advisories/new)
+[private vulnerability reporting](https://github.com/hoseininjast/laravel-security-scan/security/advisories/new)
 (Security tab → "Report a vulnerability").
 
 Please include:

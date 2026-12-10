@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Support;
+namespace Hoseininjast\SecurityScan\Support;
 
 use PhpParser\Node;
 use WeakMap;
-use YourVendor\SecurityScan\ScanContext;
+use Hoseininjast\SecurityScan\ScanContext;
 
 /**
  * Discovers Eloquent models by parsing source files (never by loading the classes) and resolves

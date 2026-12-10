@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan;
+namespace Hoseininjast\SecurityScan;
 
-use YourVendor\SecurityScan\Contracts\Check;
+use Hoseininjast\SecurityScan\Contracts\Check;
 
 final class ScanResult
 {

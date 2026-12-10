@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Checks;
+namespace Hoseininjast\SecurityScan\Checks;
 
-use YourVendor\SecurityScan\FindingKind;
-use YourVendor\SecurityScan\ScanContext;
-use YourVendor\SecurityScan\Severity;
-use YourVendor\SecurityScan\Support\RouteActionSource;
+use Hoseininjast\SecurityScan\FindingKind;
+use Hoseininjast\SecurityScan\ScanContext;
+use Hoseininjast\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\Support\RouteActionSource;
 
 /**
  * Routes that call phpinfo(), Ignition's solution endpoints, and (in production) routes whose URI

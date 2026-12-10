@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Support;
+namespace Hoseininjast\SecurityScan\Support;
 
 use PhpParser\Node;
 use PhpParser\NodeFinder;

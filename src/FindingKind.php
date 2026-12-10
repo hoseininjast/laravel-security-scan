@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan;
+namespace Hoseininjast\SecurityScan;
 
 /**
  * Tells the reader how confident a finding is.

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Checks;
+namespace Hoseininjast\SecurityScan\Checks;
 
 use PhpParser\Node;
 use PhpParser\NodeFinder;
-use YourVendor\SecurityScan\FindingKind;
-use YourVendor\SecurityScan\ScanContext;
-use YourVendor\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\FindingKind;
+use Hoseininjast\SecurityScan\ScanContext;
+use Hoseininjast\SecurityScan\Severity;
 
 /**
  * Telescope records every request, query, job, mail and exception, including headers, cookies and

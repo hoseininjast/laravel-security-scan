@@ -36,4 +36,4 @@ or **Added** with the check ID.
   - LSS110 `composer audit` advisories and abandoned packages
 - Support for Laravel 10, 11, 12 and 13 on PHP 8.2+.
 
-[Unreleased]: https://github.com/your-vendor/laravel-security-scan/commits/main
+[Unreleased]: https://github.com/hoseininjast/laravel-security-scan/commits/main

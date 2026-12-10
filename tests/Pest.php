@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use YourVendor\SecurityScan\Finding;
-use YourVendor\SecurityScan\Tests\TestCase;
+use Hoseininjast\SecurityScan\Finding;
+use Hoseininjast\SecurityScan\Tests\TestCase;
 
 uses(TestCase::class)->in(__DIR__);
 

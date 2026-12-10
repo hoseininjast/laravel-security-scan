@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Contracts;
+namespace Hoseininjast\SecurityScan\Contracts;
 
-use YourVendor\SecurityScan\Finding;
-use YourVendor\SecurityScan\ScanContext;
-use YourVendor\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\Finding;
+use Hoseininjast\SecurityScan\ScanContext;
+use Hoseininjast\SecurityScan\Severity;
 
 /**
  * A single, focused security check.

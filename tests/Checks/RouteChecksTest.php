@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
-use YourVendor\SecurityScan\Checks\AuthRouteThrottleCheck;
-use YourVendor\SecurityScan\Checks\DebugRoutesCheck;
-use YourVendor\SecurityScan\FindingKind;
-use YourVendor\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\Checks\AuthRouteThrottleCheck;
+use Hoseininjast\SecurityScan\Checks\DebugRoutesCheck;
+use Hoseininjast\SecurityScan\FindingKind;
+use Hoseininjast\SecurityScan\Severity;
 
 describe('LSS080 auth routes without throttle', function () {
     it('flags login, register and password reset routes without rate limiting', function () {

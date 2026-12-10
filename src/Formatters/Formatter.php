@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Formatters;
+namespace Hoseininjast\SecurityScan\Formatters;
 
 use Symfony\Component\Console\Output\OutputInterface;
-use YourVendor\SecurityScan\ScanResult;
+use Hoseininjast\SecurityScan\ScanResult;
 
 interface Formatter
 {

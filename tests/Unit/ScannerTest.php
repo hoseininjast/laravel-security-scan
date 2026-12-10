@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use YourVendor\SecurityScan\CheckRegistry;
-use YourVendor\SecurityScan\Checks\AbstractCheck;
-use YourVendor\SecurityScan\Contracts\Check;
-use YourVendor\SecurityScan\Finding;
-use YourVendor\SecurityScan\ScanContext;
-use YourVendor\SecurityScan\Scanner;
-use YourVendor\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\CheckRegistry;
+use Hoseininjast\SecurityScan\Checks\AbstractCheck;
+use Hoseininjast\SecurityScan\Contracts\Check;
+use Hoseininjast\SecurityScan\Finding;
+use Hoseininjast\SecurityScan\ScanContext;
+use Hoseininjast\SecurityScan\Scanner;
+use Hoseininjast\SecurityScan\Severity;
 
 function fakeCheck(string $id, callable $run, bool $productionOnly = false): Check
 {

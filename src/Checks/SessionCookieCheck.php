@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Checks;
+namespace Hoseininjast\SecurityScan\Checks;
 
-use YourVendor\SecurityScan\ScanContext;
-use YourVendor\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\ScanContext;
+use Hoseininjast\SecurityScan\Severity;
 
 final class SessionCookieCheck extends AbstractCheck
 {

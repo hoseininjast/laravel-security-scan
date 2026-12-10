@@ -53,7 +53,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | Class names of your own checks implementing
-    | YourVendor\SecurityScan\Contracts\Check.
+    | Hoseininjast\SecurityScan\Contracts\Check.
     |
     */
 

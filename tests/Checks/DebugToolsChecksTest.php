@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use YourVendor\SecurityScan\Checks\DebugbarCheck;
-use YourVendor\SecurityScan\Checks\IgnitionCheck;
-use YourVendor\SecurityScan\Checks\TelescopeCheck;
-use YourVendor\SecurityScan\FindingKind;
-use YourVendor\SecurityScan\ScanContext;
-use YourVendor\SecurityScan\Severity;
-use YourVendor\SecurityScan\Support\ClassLocator;
+use Hoseininjast\SecurityScan\Checks\DebugbarCheck;
+use Hoseininjast\SecurityScan\Checks\IgnitionCheck;
+use Hoseininjast\SecurityScan\Checks\TelescopeCheck;
+use Hoseininjast\SecurityScan\FindingKind;
+use Hoseininjast\SecurityScan\ScanContext;
+use Hoseininjast\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\Support\ClassLocator;
 
 const TELESCOPE = 'Laravel\\Telescope\\TelescopeServiceProvider';
 const AUTHORIZE = 'Laravel\\Telescope\\Http\\Middleware\\Authorize';

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Support;
+namespace Hoseininjast\SecurityScan\Support;
 
 use RuntimeException;
 use Symfony\Component\Process\ExecutableFinder;

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Formatters;
+namespace Hoseininjast\SecurityScan\Formatters;
 
 use Symfony\Component\Console\Output\OutputInterface;
-use YourVendor\SecurityScan\Contracts\Check;
-use YourVendor\SecurityScan\Finding;
-use YourVendor\SecurityScan\FindingKind;
-use YourVendor\SecurityScan\ScanResult;
+use Hoseininjast\SecurityScan\Contracts\Check;
+use Hoseininjast\SecurityScan\Finding;
+use Hoseininjast\SecurityScan\FindingKind;
+use Hoseininjast\SecurityScan\ScanResult;
 
 /**
  * SARIF 2.1.0 output, suitable for GitHub code scanning (github/codeql-action/upload-sarif).
@@ -38,7 +38,7 @@ final class SarifFormatter implements Formatter
                 'tool' => [
                     'driver' => [
                         'name' => 'laravel-security-scan',
-                        'informationUri' => 'https://github.com/your-vendor/laravel-security-scan',
+                        'informationUri' => 'https://github.com/hoseininjast/laravel-security-scan',
                         'semanticVersion' => $this->version,
                         'rules' => $rules,
                     ],

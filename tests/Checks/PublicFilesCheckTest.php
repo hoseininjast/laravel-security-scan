@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Filesystem\Filesystem;
-use YourVendor\SecurityScan\Checks\PublicSensitiveFilesCheck;
-use YourVendor\SecurityScan\ScanContext;
-use YourVendor\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\Checks\PublicSensitiveFilesCheck;
+use Hoseininjast\SecurityScan\ScanContext;
+use Hoseininjast\SecurityScan\Severity;
 
 beforeEach(function () {
     $this->tmp = sys_get_temp_dir().'/lss-public-'.bin2hex(random_bytes(4));

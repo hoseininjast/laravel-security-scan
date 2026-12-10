@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan;
+namespace Hoseininjast\SecurityScan;
 
 use JsonSerializable;
 

@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Http\Middleware\TrustProxies;
-use YourVendor\SecurityScan\Checks\TrustedProxiesCheck;
-use YourVendor\SecurityScan\ScanContext;
+use Hoseininjast\SecurityScan\Checks\TrustedProxiesCheck;
+use Hoseininjast\SecurityScan\ScanContext;
 
 it('flags trustProxies(at: "*") in bootstrap/app.php', function () {
     $findings = $this->runCheck(new TrustedProxiesCheck, $this->fixtureContext('insecure'));

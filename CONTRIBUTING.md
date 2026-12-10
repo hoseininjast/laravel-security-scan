@@ -7,7 +7,7 @@ Thanks for helping! Bug reports, false-positive reports and new checks are all w
 ## Development setup
 
 ```bash
-git clone https://github.com/your-vendor/laravel-security-scan.git
+git clone https://github.com/hoseininjast/laravel-security-scan.git
 cd laravel-security-scan
 composer install
 
@@ -67,10 +67,10 @@ Create `src/Checks/YourCheck.php` extending `AbstractCheck`:
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Checks;
+namespace Hoseininjast\SecurityScan\Checks;
 
-use YourVendor\SecurityScan\ScanContext;
-use YourVendor\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\ScanContext;
+use Hoseininjast\SecurityScan\Severity;
 
 final class FilesystemPublicVisibilityCheck extends AbstractCheck
 {

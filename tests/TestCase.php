@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Tests;
+namespace Hoseininjast\SecurityScan\Tests;
 
 use Illuminate\Http\Middleware\TrustProxies;
 use Orchestra\Testbench\TestCase as Orchestra;
-use YourVendor\SecurityScan\Contracts\Check;
-use YourVendor\SecurityScan\Finding;
-use YourVendor\SecurityScan\ScanContext;
-use YourVendor\SecurityScan\SecurityScanServiceProvider;
-use YourVendor\SecurityScan\Support\Ast;
-use YourVendor\SecurityScan\Support\ClassLocator;
-use YourVendor\SecurityScan\Support\CodeParser;
-use YourVendor\SecurityScan\Support\ComposerAuditRunner;
+use Hoseininjast\SecurityScan\Contracts\Check;
+use Hoseininjast\SecurityScan\Finding;
+use Hoseininjast\SecurityScan\ScanContext;
+use Hoseininjast\SecurityScan\SecurityScanServiceProvider;
+use Hoseininjast\SecurityScan\Support\Ast;
+use Hoseininjast\SecurityScan\Support\ClassLocator;
+use Hoseininjast\SecurityScan\Support\CodeParser;
+use Hoseininjast\SecurityScan\Support\ComposerAuditRunner;
 
 abstract class TestCase extends Orchestra
 {

@@ -1,5 +1,5 @@
 {
-    "name": "your-vendor/laravel-security-scan",
+    "name": "hoseininjast/laravel-security-scan",
     "description": "A read-only security configuration scanner for Laravel applications: php artisan security:scan.",
     "keywords": [
         "laravel",
@@ -13,15 +13,16 @@
     "type": "library",
     "authors": [
         {
-            "name": "Your Name",
-            "homepage": "https://github.com/your-vendor"
+            "name": "Hosein Normohamadi",
+            "homepage": "https://github.com/hoseininjast",
+            "role": "Developer"
         }
     ],
-    "homepage": "https://github.com/your-vendor/laravel-security-scan",
+    "homepage": "https://github.com/hoseininjast/laravel-security-scan",
     "support": {
-        "issues": "https://github.com/your-vendor/laravel-security-scan/issues",
-        "source": "https://github.com/your-vendor/laravel-security-scan",
-        "security": "https://github.com/your-vendor/laravel-security-scan/security/policy"
+        "issues": "https://github.com/hoseininjast/laravel-security-scan/issues",
+        "source": "https://github.com/hoseininjast/laravel-security-scan",
+        "security": "https://github.com/hoseininjast/laravel-security-scan/security/policy"
     },
     "require": {
         "php": "^8.2",
@@ -42,12 +43,12 @@
     },
     "autoload": {
         "psr-4": {
-            "YourVendor\\SecurityScan\\": "src/"
+            "Hoseininjast\\SecurityScan\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "YourVendor\\SecurityScan\\Tests\\": "tests/"
+            "Hoseininjast\\SecurityScan\\Tests\\": "tests/"
         },
         "exclude-from-classmap": [
             "tests/Fixtures/"
@@ -63,7 +64,7 @@
     "extra": {
         "laravel": {
             "providers": [
-                "YourVendor\\SecurityScan\\SecurityScanServiceProvider"
+                "Hoseininjast\\SecurityScan\\SecurityScanServiceProvider"
             ]
         }
     },

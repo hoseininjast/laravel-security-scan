@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use YourVendor\SecurityScan\Checks\ComposerAuditCheck;
-use YourVendor\SecurityScan\Checks\PasswordHashingCheck;
-use YourVendor\SecurityScan\Severity;
-use YourVendor\SecurityScan\Support\ComposerAuditRunner;
+use Hoseininjast\SecurityScan\Checks\ComposerAuditCheck;
+use Hoseininjast\SecurityScan\Checks\PasswordHashingCheck;
+use Hoseininjast\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\Support\ComposerAuditRunner;
 
 describe('LSS100 password hashing', function () {
     it('flags low bcrypt rounds', function () {

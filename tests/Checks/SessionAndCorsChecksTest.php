@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use YourVendor\SecurityScan\Checks\CorsCheck;
-use YourVendor\SecurityScan\Checks\SessionCookieCheck;
-use YourVendor\SecurityScan\Checks\SessionDriverCheck;
-use YourVendor\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\Checks\CorsCheck;
+use Hoseininjast\SecurityScan\Checks\SessionCookieCheck;
+use Hoseininjast\SecurityScan\Checks\SessionDriverCheck;
+use Hoseininjast\SecurityScan\Severity;
 
 describe('LSS020 session cookie flags', function () {
     it('flags insecure flags', function () {

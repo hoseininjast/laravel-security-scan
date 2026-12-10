@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Support;
+namespace Hoseininjast\SecurityScan\Support;
 
 use Closure;
 use Illuminate\Routing\Route;
 use PhpParser\Node;
 use ReflectionFunction;
-use YourVendor\SecurityScan\ScanContext;
+use Hoseininjast\SecurityScan\ScanContext;
 
 /**
  * Finds the source code of a route's action WITHOUT executing it: closures via reflection metadata

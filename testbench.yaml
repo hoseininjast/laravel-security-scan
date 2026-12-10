@@ -1,2 +1,2 @@
 providers:
-  - YourVendor\SecurityScan\SecurityScanServiceProvider
+  - Hoseininjast\SecurityScan\SecurityScanServiceProvider

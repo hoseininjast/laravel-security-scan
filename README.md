@@ -1,7 +1,7 @@
 # Laravel Security Scan
 
-[![tests](https://github.com/your-vendor/laravel-security-scan/actions/workflows/tests.yml/badge.svg)](https://github.com/your-vendor/laravel-security-scan/actions/workflows/tests.yml)
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/your-vendor/laravel-security-scan.svg)](https://packagist.org/packages/your-vendor/laravel-security-scan)
+[![tests](https://github.com/hoseininjast/laravel-security-scan/actions/workflows/tests.yml/badge.svg)](https://github.com/hoseininjast/laravel-security-scan/actions/workflows/tests.yml)
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/hoseininjast/laravel-security-scan.svg)](https://packagist.org/packages/hoseininjast/laravel-security-scan)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.md)
 
 A **read-only** security configuration scanner for Laravel applications.
@@ -39,7 +39,7 @@ and heuristic checks are labelled **review**, never "vulnerable".
 ## Installation
 
 ```bash
-composer require --dev your-vendor/laravel-security-scan
+composer require --dev hoseininjast/laravel-security-scan
 ```
 
 The service provider is auto-discovered. Optionally publish the config:
@@ -48,7 +48,7 @@ The service provider is auto-discovered. Optionally publish the config:
 php artisan vendor:publish --tag=security-scan-config
 ```
 
-> **Note:** `your-vendor` is a placeholder. See [Publishing to Packagist](#publishing-to-packagist) for how to rename it.
+> **Note:** `hoseininjast` is a placeholder. See [Publishing to Packagist](#publishing-to-packagist) for how to rename it.
 
 ## Usage
 
@@ -284,7 +284,7 @@ Commit the baseline file and review changes to it like code.
 | `model_paths` | `['app']` | Directories scanned for Eloquent models. |
 | `baseline` | `security-scan-baseline.json` | Default baseline path for `--baseline`. |
 | `disabled` | `[]` | Check IDs to skip, e.g. `['LSS061']`. |
-| `checks` | `[]` | Your own check classes implementing `YourVendor\SecurityScan\Contracts\Check`. |
+| `checks` | `[]` | Your own check classes implementing `Hoseininjast\SecurityScan\Contracts\Check`. |
 | `composer_audit.enabled` | `true` | Run `composer audit`. |
 | `composer_audit.binary` | `null` | Path to Composer (or `composer.phar`); `null` searches `PATH`. |
 | `composer_audit.timeout` | `120` | Seconds. |
@@ -315,8 +315,8 @@ Please report vulnerabilities in this package privately. See [SECURITY.md](SECUR
 1. **Pick your vendor name.** Replace the placeholder everywhere:
 
    ```bash
-   grep -rl 'your-vendor\|YourVendor' --exclude-dir=vendor . \
-     | xargs sed -i '' -e 's/your-vendor/acme/g' -e 's/YourVendor/Acme/g'   # GNU sed: use -i without ''
+   grep -rl 'hoseininjast\|Hoseininjast' --exclude-dir=vendor . \
+     | xargs sed -i '' -e 's/hoseininjast/acme/g' -e 's/Hoseininjast/Acme/g'   # GNU sed: use -i without ''
    composer dump-autoload
    ```
 

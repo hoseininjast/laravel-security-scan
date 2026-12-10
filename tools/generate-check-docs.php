@@ -9,8 +9,8 @@
 
 declare(strict_types=1);
 
-use YourVendor\SecurityScan\CheckRegistry;
-use YourVendor\SecurityScan\Contracts\Check;
+use Hoseininjast\SecurityScan\CheckRegistry;
+use Hoseininjast\SecurityScan\Contracts\Check;
 
 require __DIR__.'/../vendor/autoload.php';
 

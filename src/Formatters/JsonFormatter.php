@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace YourVendor\SecurityScan\Formatters;
+namespace Hoseininjast\SecurityScan\Formatters;
 
 use Symfony\Component\Console\Output\OutputInterface;
-use YourVendor\SecurityScan\Contracts\Check;
-use YourVendor\SecurityScan\ScanResult;
+use Hoseininjast\SecurityScan\Contracts\Check;
+use Hoseininjast\SecurityScan\ScanResult;
 
 final class JsonFormatter implements Formatter
 {
