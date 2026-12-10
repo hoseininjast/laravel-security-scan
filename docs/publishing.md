@@ -12,8 +12,7 @@ from <https://github.com/hoseininjast/laravel-security-scan>. Packagist reads ve
    compare links at the bottom.
 3. Commit: `git commit -am "Release vx.y.z"`.
 4. Tag and push: `git tag -a vx.y.z -m "vx.y.z" && git push origin main vx.y.z`.
-5. Create the GitHub release from the tag, pasting the changelog section as notes:
-   `gh release create vx.y.z --title "vx.y.z" --notes-file <(sed -n '/## \[x.y.z\]/,/## \[/p' CHANGELOG.md | sed '$d')`.
+5. The `release` workflow creates the GitHub release from the tag, using that version's changelog section as notes.
 6. Packagist picks up the tag through the GitHub hook within a minute. Check the version on the package page.
 
 Follow SemVer. Treat these as breaking (major) changes: removing or renaming a check ID, changing an exit code,

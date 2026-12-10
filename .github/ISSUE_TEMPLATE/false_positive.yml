@@ -1,0 +1,38 @@
+name: False positive / false negative
+description: A check reported something that is not a problem, or missed something that is.
+labels: [accuracy]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Accuracy reports are the most valuable contribution to this project. They either make a check narrower or add a documented limitation.
+        **Never paste secrets** into an issue.
+  - type: input
+    id: check
+    attributes:
+      label: Check ID
+      placeholder: LSS070
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - False positive (reported, but not a problem)
+        - False negative (a real problem was not reported)
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Minimal code or config that reproduces it
+      render: php
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is this not a problem (or why is it one)?
+    validations:
+      required: true

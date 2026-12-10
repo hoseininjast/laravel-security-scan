@@ -1,0 +1,30 @@
+name: New check proposal
+description: Suggest a new security check.
+labels: [new check]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Good checks are accurate (rarely wrong), read-only (config, routes and parsed code only), and actionable. See CONTRIBUTING.md.
+  - type: textarea
+    id: risk
+    attributes:
+      label: What misconfiguration should be detected, and what can an attacker do with it?
+    validations:
+      required: true
+  - type: textarea
+    id: detect
+    attributes:
+      label: How can it be detected without running application code?
+    validations:
+      required: true
+  - type: textarea
+    id: fp
+    attributes:
+      label: How could this check be wrong (false positives)?
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: Documentation link for the fix
