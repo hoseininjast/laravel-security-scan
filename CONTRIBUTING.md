@@ -187,8 +187,11 @@ Cover at least: one positive case, one negative case, and each known false-posit
 composer docs
 ```
 
-This regenerates `docs/checks.md` from your class; a test fails if you forget. Add the check to the table in
-`README.md` and an entry under `Unreleased` in `CHANGELOG.md`.
+This regenerates `docs/checks.md` from your class; a test fails if you forget. Add the check to the tables in
+`README.md` and `README.fa.md`, and an entry under `Unreleased` in `CHANGELOG.md`.
+
+The dashboard shows check texts in Persian from `resources/lang/fa/checks.php`. Add your check there too if you can;
+otherwise the English text is shown, so it is not required.
 
 ### 6. Before opening the PR
 

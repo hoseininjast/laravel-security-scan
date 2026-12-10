@@ -16,13 +16,13 @@ h2{margin:0 0 6px;font-size:30px;font-weight:800;color:#F0F6FC}
 DIAGRAM = {
  'en': dict(dir='ltr', font='-apple-system,system-ui,sans-serif', title='How it works', sub='Everything is read. Nothing in your application is executed or modified.',
    inputs=[('Config','config/*.php, .env values'),('Routes','route table & middleware'),('Source code','parsed with php-parser, never run'),('public/','file names only'),('composer.lock','composer audit --locked')],
-   core=('security:scan','18 focused checks','Read-only'),
-   outputs=[('Table','for humans'),('JSON','for scripts'),('SARIF','GitHub code scanning'),('Exit code','fail CI at a threshold')],
+   core=('security:scan','23 focused checks','Read-only'),
+   outputs=[('Table · Dashboard','for humans'),('JSON · Markdown','scripts and PR comments'),('SARIF · HTML','code scanning, CI artifacts'),('Exit code','fail CI at a threshold')],
    lin='Inputs', lout='Outputs'),
  'fa': dict(dir='rtl', font='Vazirmatn,-apple-system,system-ui,sans-serif', title='چطور کار می‌کند', sub='همه چیز فقط خوانده می‌شود. هیچ کدی از برنامه‌ی شما اجرا یا تغییر داده نمی‌شود.',
    inputs=[('پیکربندی','<bdi dir="ltr">config/*.php</bdi> و مقادیر <bdi dir="ltr">.env</bdi>'),('مسیرها','جدول route و middleware'),('کد منبع','با php-parser تحلیل می‌شود، اجرا نمی‌شود'),('<bdi dir="ltr">public/</bdi>','فقط نام فایل‌ها'),('composer.lock','<bdi dir="ltr">composer audit --locked</bdi>')],
-   core=('security:scan','۱۸ بررسی دقیق','فقط‌خواندنی'),
-   outputs=[('جدول','برای انسان'),('JSON','برای اسکریپت‌ها'),('SARIF','GitHub code scanning'),('کد خروج','شکست CI از یک آستانه')],
+   core=('security:scan','۲۳ بررسی دقیق','فقط‌خواندنی'),
+   outputs=[('جدول · داشبورد','برای انسان'),('JSON · Markdown','اسکریپت‌ها و کامنت PR'),('SARIF · HTML','code scanning و آرتیفکت CI'),('کد خروج','شکست CI از یک آستانه')],
    lin='ورودی‌ها', lout='خروجی‌ها'),
 }
 
@@ -59,29 +59,29 @@ def diagram(lang):
 GROUPS = {
  'en': [
   ('Application', [('LSS001','APP_DEBUG in production','high'),('LSS002','Missing or weak APP_KEY','high'),('LSS003','Wrong APP_ENV','medium')]),
-  ('Files', [('LSS010','Sensitive files in public/','high')]),
+  ('Files', [('LSS010','Sensitive files in public/','high'),('LSS011','Public default disk','medium')]),
   ('Sessions', [('LSS020','Cookie flags','medium'),('LSS021','Session driver','low')]),
-  ('HTTP', [('LSS030','CORS * with credentials','high'),('LSS040','Trusted proxies *','medium')]),
-  ('Debug tools', [('LSS050','Telescope gate','high'),('LSS051','Debugbar','high'),('LSS052','Ignition solutions','high')]),
+  ('HTTP', [('LSS030','CORS * with credentials','high'),('LSS031','CSRF exceptions','high'),('LSS040','Trusted proxies *','medium')]),
+  ('Debug tools', [('LSS050','Telescope gate','high'),('LSS051','Debugbar','high'),('LSS052','Ignition solutions','high'),('LSS053','Horizon, Pulse, Log Viewer','high'),('LSS054','This dashboard','high')]),
   ('Code', [('LSS060','$guarded = [] / unguard()','medium'),('LSS061','No $fillable/$guarded','low'),('LSS070','Raw SQL interpolation','medium')]),
   ('Routes', [('LSS080','Auth routes w/o throttle','medium'),('LSS090','phpinfo & test routes','high')]),
-  ('Crypto & deps', [('LSS100','Weak password hashing','medium'),('LSS110','composer audit','high')]),
+  ('Crypto & deps', [('LSS100','Weak password hashing','medium'),('LSS101','Sanctum domains & expiry','medium'),('LSS110','composer audit','high')]),
  ],
  'fa': [
   ('برنامه', [('LSS001','APP_DEBUG در production','high'),('LSS002','APP_KEY خالی یا ضعیف','high'),('LSS003','APP_ENV نادرست','medium')]),
-  ('فایل‌ها', [('LSS010','فایل حساس در <bdi dir="ltr">public/</bdi>','high')]),
+  ('فایل‌ها', [('LSS010','فایل حساس در <bdi dir="ltr">public/</bdi>','high'),('LSS011','دیسک پیش‌فرض عمومی','medium')]),
   ('نشست‌ها', [('LSS020','پرچم‌های کوکی','medium'),('LSS021','درایور session','low')]),
-  ('HTTP', [('LSS030','<bdi dir="ltr">CORS *</bdi> همراه credentials','high'),('LSS040','اعتماد به همه‌ی پراکسی‌ها','medium')]),
-  ('ابزار دیباگ', [('LSS050','گیت Telescope','high'),('LSS051','Debugbar','high'),('LSS052','Ignition solutions','high')]),
+  ('HTTP', [('LSS030','<bdi dir="ltr">CORS *</bdi> همراه credentials','high'),('LSS031','استثناهای CSRF','high'),('LSS040','اعتماد به همه‌ی پراکسی‌ها','medium')]),
+  ('ابزار دیباگ', [('LSS050','گیت Telescope','high'),('LSS051','Debugbar','high'),('LSS052','Ignition solutions','high'),('LSS053','Horizon، Pulse و Log Viewer','high'),('LSS054','همین داشبورد','high')]),
   ('کد', [('LSS060','<bdi dir="ltr">$guarded = []</bdi> و <bdi dir="ltr">unguard()</bdi>','medium'),('LSS061','بدون <bdi dir="ltr">$fillable</bdi> و <bdi dir="ltr">$guarded</bdi>','low'),('LSS070','درون‌یابی در SQL خام','medium')]),
   ('مسیرها', [('LSS080','مسیر ورود بدون throttle','medium'),('LSS090','phpinfo و مسیرهای تست','high')]),
-  ('رمزنگاری و وابستگی', [('LSS100','هش ضعیف رمز عبور','medium'),('LSS110','composer audit','high')]),
+  ('رمزنگاری و وابستگی', [('LSS100','هش ضعیف رمز عبور','medium'),('LSS101','دامنه‌ها و انقضای Sanctum','medium'),('LSS110','composer audit','high')]),
  ],
 }
 SEV = {'en': {'high':'HIGH','medium':'MEDIUM','low':'LOW'}, 'fa': {'high':'بالا','medium':'متوسط','low':'کم'}}
 CHECK_TEXT = {
- 'en': ('18 checks, each with a fix and a docs link', 'Every check also documents how it can false-positive. Heuristics are labelled “review”.', 'review'),
- 'fa': ('۱۸ بررسی، هر کدام با راه‌حل و لینک مستندات', 'هر بررسی توضیح می‌دهد کجا ممکن است اشتباه هشدار بدهد. موارد حدسی با برچسب «بازبینی» مشخص می‌شوند.', 'بازبینی'),
+ 'en': ('23 checks, each with a fix and a docs link', 'Every check also documents how it can false-positive. Heuristics are labelled “review”.', 'review'),
+ 'fa': ('۲۳ بررسی، هر کدام با راه‌حل و لینک مستندات', 'هر بررسی توضیح می‌دهد کجا ممکن است اشتباه هشدار بدهد. موارد حدسی با برچسب «بازبینی» مشخص می‌شوند.', 'بازبینی'),
 }
 
 def checks(lang):
