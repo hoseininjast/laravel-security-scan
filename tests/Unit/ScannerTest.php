@@ -118,3 +118,9 @@ it('gives every built-in check a unique ID, docs link and false-positive notes',
 
     expect($ids)->toBe(array_unique($ids));
 });
+
+it('keeps docs/checks.md in sync with the check classes', function () {
+    require_once __DIR__.'/../../tools/generate-check-docs.php';
+
+    expect(file_get_contents(__DIR__.'/../../docs/checks.md'))->toBe(renderCheckDocs());
+});

@@ -41,7 +41,7 @@ final class RawQueryInterpolationCheck extends AbstractCheck
 
     public function title(): string
     {
-        return 'Raw SQL built with interpolation (review)';
+        return 'Raw SQL built with interpolation';
     }
 
     public function severity(): Severity
