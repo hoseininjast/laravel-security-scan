@@ -1,0 +1,67 @@
+{
+    "name": "your-vendor/laravel-security-scan",
+    "description": "A read-only security configuration scanner for Laravel applications: php artisan security:scan.",
+    "keywords": ["laravel", "security", "scanner", "static-analysis", "sarif", "ci"],
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Your Name",
+            "homepage": "https://github.com/your-vendor"
+        }
+    ],
+    "homepage": "https://github.com/your-vendor/laravel-security-scan",
+    "support": {
+        "issues": "https://github.com/your-vendor/laravel-security-scan/issues",
+        "source": "https://github.com/your-vendor/laravel-security-scan",
+        "security": "https://github.com/your-vendor/laravel-security-scan/security/policy"
+    },
+    "require": {
+        "php": "^8.2",
+        "illuminate/console": "^10.0|^11.0|^12.0|^13.0",
+        "illuminate/contracts": "^10.0|^11.0|^12.0|^13.0",
+        "illuminate/routing": "^10.0|^11.0|^12.0|^13.0",
+        "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
+        "nikic/php-parser": "^4.18|^5.0",
+        "symfony/process": "^6.2|^7.0|^8.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^2.9|^3.0",
+        "laravel/pint": "^1.13",
+        "orchestra/testbench": "^8.22|^9.0|^10.0|^11.0",
+        "pestphp/pest": "^2.34|^3.7|^4.1",
+        "pestphp/pest-plugin-laravel": "^2.3|^3.1|^4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "YourVendor\\SecurityScan\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "YourVendor\\SecurityScan\\Tests\\": "tests/"
+        },
+        "exclude-from-classmap": ["tests/Fixtures/"]
+    },
+    "scripts": {
+        "test": "vendor/bin/pest",
+        "lint": "vendor/bin/pint --test",
+        "format": "vendor/bin/pint",
+        "analyse": "vendor/bin/phpstan analyse --memory-limit=1G"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "YourVendor\\SecurityScan\\SecurityScanServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
