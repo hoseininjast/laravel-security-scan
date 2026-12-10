@@ -1,0 +1,98 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }} / Laravel ${{ matrix.laravel }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        php: ['8.2', '8.3', '8.4', '8.5']
+        laravel: ['10.*', '11.*', '12.*', '13.*']
+        include:
+          - laravel: '10.*'
+            testbench: '^8.22'
+          - laravel: '11.*'
+            testbench: '^9.0'
+          - laravel: '12.*'
+            testbench: '^10.0'
+          - laravel: '13.*'
+            testbench: '^11.0'
+          # One Windows run to catch path-handling bugs.
+          - os: windows-latest
+            php: '8.4'
+            laravel: '12.*'
+            testbench: '^10.0'
+        exclude:
+          # Laravel 10 supports PHP 8.1 - 8.3
+          - { php: '8.4', laravel: '10.*' }
+          - { php: '8.5', laravel: '10.*' }
+          # Laravel 11 supports PHP 8.2 - 8.4
+          - { php: '8.5', laravel: '11.*' }
+          # Laravel 13 requires PHP 8.3+
+          - { php: '8.2', laravel: '13.*' }
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, tokenizer, json, fileinfo
+          coverage: none
+          tools: composer:v2
+
+      # Older Laravel majors have published advisories (that is what this package warns users about).
+      # Composer 2.9+ refuses to install them by default; allow it here so we can test against them.
+      - name: Allow installing framework versions with advisories
+        run: composer config audit.block-insecure false
+
+      - name: Install dependencies
+        run: |
+          composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --dev --no-interaction --no-update
+          composer update --prefer-dist --no-interaction --no-progress
+
+      - name: Show installed versions
+        run: composer show laravel/framework orchestra/testbench pestphp/pest nikic/php-parser
+
+      - name: Run tests
+        run: vendor/bin/pest --colors=always
+
+  pint:
+    name: Code style (Pint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - run: composer update --prefer-dist --no-interaction --no-progress
+      - run: vendor/bin/pint --test
+
+  phpstan:
+    name: Static analysis (PHPStan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - run: composer update --prefer-dist --no-interaction --no-progress
+      - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress --error-format=github

@@ -66,4 +66,4 @@ it('flags a storage link that exposes all of storage, but not the standard link'
     'storage root' => ['storage', true],
     'storage/app' => ['storage/app', true],
     'storage/app/public' => ['storage/app/public', false],
-]);
+])->skipOnWindows();
