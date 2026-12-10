@@ -21,6 +21,7 @@ Every check has a stable ID. Severity is the default; some checks lower it for s
 | [LSS051](#lss051) | Laravel Debugbar enabled in production | high | yes |
 | [LSS052](#lss052) | Ignition error page features enabled in production | high | yes |
 | [LSS053](#lss053) | Horizon, Pulse or Log Viewer exposed in production | high | yes |
+| [LSS054](#lss054) | Security Scan dashboard exposed in production | high | yes |
 | [LSS060](#lss060) | Mass assignment protection disabled | medium | no |
 | [LSS061](#lss061) | Model declares neither $fillable nor $guarded | low | no |
 | [LSS070](#lss070) | Raw SQL built with interpolation | medium | no |
@@ -236,6 +237,21 @@ Every check has a stable ID. Severity is the default; some checks lower it for s
 
 **Docs:** <https://laravel.com/docs/horizon#dashboard-authorization>
 
+## LSS054
+
+**Security Scan dashboard exposed in production** · default severity: high · production only
+
+**Why it matters:** The Security Scan dashboard lists this application's security weaknesses, with file names and source lines. Anyone who can open it gets a map of what to attack, and can start scans.
+
+**How to fix:** Define the viewSecurityScan gate for specific staff only (by email or role). If you do not need the dashboard in production, set SECURITY_SCAN_DASHBOARD=false there.
+
+**Can false-positive when:**
+
+- The gate delegates to a method or policy this static check cannot follow; then only a low "review" finding is reported.
+- The dashboard path is additionally protected at the web server or network level (VPN, IP allow-list).
+
+**Docs:** <https://github.com/hoseininjast/laravel-security-scan#dashboard>
+
 ## LSS060
 
 **Mass assignment protection disabled** · default severity: medium
@@ -263,7 +279,7 @@ Every check has a stable ID. Severity is the default; some checks lower it for s
 **Can false-positive when:**
 
 - Read-only models or models that are never mass assigned. Nothing is exploitable here; disable LSS061 if you prefer the default.
-- Mass assignment rules declared in a trait or set at runtime (e.g. in a constructor), which this static check does not follow.
+- Mass assignment rules set at runtime (e.g. in a constructor or with mergeFillable()), which this static check does not follow.
 
 **Docs:** <https://laravel.com/docs/eloquent#mass-assignment>
 

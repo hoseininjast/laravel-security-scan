@@ -6,6 +6,9 @@ namespace Hoseininjast\SecurityScan;
 
 use Hoseininjast\SecurityScan\Console\SecurityScanCommand;
 use Hoseininjast\SecurityScan\History\ScanHistory;
+use Hoseininjast\SecurityScan\Http\Middleware\Authorize;
+use Hoseininjast\SecurityScan\Http\Middleware\SetLocale;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 final class SecurityScanServiceProvider extends ServiceProvider
@@ -42,6 +45,11 @@ final class SecurityScanServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->loadViewsFrom(__DIR__.'/../resources/views', 'security-scan');
+        $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'security-scan');
+
+        $this->registerDashboard();
+
         if (! $this->app->runningInConsole()) {
             return;
         }
@@ -50,6 +58,36 @@ final class SecurityScanServiceProvider extends ServiceProvider
             __DIR__.'/../config/security-scan.php' => config_path('security-scan.php'),
         ], 'security-scan-config');
 
+        $this->publishes([
+            __DIR__.'/../resources/views' => resource_path('views/vendor/security-scan'),
+        ], 'security-scan-views');
+
+        $this->publishes([
+            __DIR__.'/../resources/lang' => $this->app->langPath('vendor/security-scan'),
+        ], 'security-scan-lang');
+
         $this->commands([SecurityScanCommand::class]);
+    }
+
+    /**
+     * Routes exist only when SECURITY_SCAN_DASHBOARD is on. With cached routes, the cache already
+     * holds them (or not): run route:cache again after changing the setting.
+     */
+    private function registerDashboard(): void
+    {
+        $config = $this->app->make('config');
+
+        if (! $config->get('security-scan.dashboard.enabled', false) || $this->app->routesAreCached()) {
+            return;
+        }
+
+        Route::group([
+            'domain' => $config->get('security-scan.dashboard.domain'),
+            'prefix' => trim((string) $config->get('security-scan.dashboard.path', 'security-scan'), '/'),
+            'middleware' => [...(array) $config->get('security-scan.dashboard.middleware', ['web']), Authorize::class, SetLocale::class],
+            'as' => 'security-scan.',
+        ], function (): void {
+            $this->loadRoutesFrom(__DIR__.'/../routes/dashboard.php');
+        });
     }
 }

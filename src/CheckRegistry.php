@@ -28,6 +28,7 @@ final class CheckRegistry
             Checks\DebugbarCheck::class,
             Checks\IgnitionCheck::class,
             Checks\DashboardsCheck::class,
+            Checks\SecurityScanDashboardCheck::class,
             Checks\MassAssignmentCheck::class,
             Checks\UndeclaredMassAssignmentCheck::class,
             Checks\RawQueryInterpolationCheck::class,

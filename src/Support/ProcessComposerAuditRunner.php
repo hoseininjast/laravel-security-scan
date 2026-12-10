@@ -6,6 +6,7 @@ namespace Hoseininjast\SecurityScan\Support;
 
 use RuntimeException;
 use Symfony\Component\Process\ExecutableFinder;
+use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 
 /**
@@ -34,7 +35,7 @@ final class ProcessComposerAuditRunner implements ComposerAuditRunner
         $process = new Process(
             [...$command, 'audit', '--locked', '--format=json', '--no-interaction', '--no-plugins', '--no-scripts'],
             $basePath,
-            ['COMPOSER_NO_INTERACTION' => '1'],
+            ['COMPOSER_NO_INTERACTION' => '1', ...$this->homeEnvironment()],
             null,
             $this->timeout,
         );
@@ -62,12 +63,57 @@ final class ProcessComposerAuditRunner implements ComposerAuditRunner
     /** @return list<string>|null */
     private function command(): ?array
     {
-        if ($this->binary !== null && $this->binary !== '') {
-            return str_ends_with($this->binary, '.phar') ? [PHP_BINARY, $this->binary] : [$this->binary];
+        $composer = $this->binary !== null && $this->binary !== '' ? $this->binary : (new ExecutableFinder)->find('composer');
+
+        if ($composer === null) {
+            return null;
         }
 
-        $found = (new ExecutableFinder)->find('composer');
+        // composer is usually a PHP script ("#!/usr/bin/env php") or a .phar. Run it with an explicit
+        // PHP CLI binary: web workers (PHP-FPM, artisan serve) often have a PATH without php, and
+        // under FPM PHP_BINARY is php-fpm itself.
+        if (str_ends_with($composer, '.phar') || self::isPhpScript($composer)) {
+            $php = (new PhpExecutableFinder)->find(false);
 
-        return $found === null ? null : [$found];
+            return $php === false ? null : [$php, $composer];
+        }
+
+        return [$composer];
+    }
+
+    /**
+     * Composer refuses to run without HOME or COMPOSER_HOME. Web workers often lack both, or have
+     * them only in getenv(), which Symfony Process does not forward unless they are also in
+     * $_SERVER. Pass them explicitly, with a private fallback directory.
+     *
+     * @return array<string, string>
+     */
+    private function homeEnvironment(): array
+    {
+        $env = [];
+
+        foreach (['COMPOSER_HOME', 'HOME'] as $name) {
+            $value = getenv($name);
+
+            if (is_string($value) && $value !== '') {
+                $env[$name] = $value;
+            }
+        }
+
+        return $env !== [] ? $env : ['COMPOSER_HOME' => sys_get_temp_dir().'/security-scan-composer'];
+    }
+
+    private static function isPhpScript(string $file): bool
+    {
+        $handle = is_file($file) ? @fopen($file, 'rb') : false;
+
+        if ($handle === false) {
+            return false;
+        }
+
+        $firstLine = (string) fgets($handle, 128);
+        fclose($handle);
+
+        return str_starts_with($firstLine, '#!') && str_contains($firstLine, 'php');
     }
 }
