@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace YourVendor\SecurityScan;
+
+use YourVendor\SecurityScan\Contracts\Check;
+
+final class ScanResult
+{
+    /**
+     * @param  list<Finding>  $findings  findings that are reported (after severity filter and baseline)
+     * @param  list<Check>  $checks  checks that ran
+     * @param  list<Check>  $skipped  checks skipped because they only apply to production
+     * @param  array<string, string>  $errors  check ID => error message for checks that failed to run
+     * @param  int  $baselined  number of findings suppressed by the baseline
+     * @param  int  $belowThreshold  number of findings hidden by the severity filter
+     */
+    public function __construct(
+        public readonly string $environment,
+        public readonly bool $production,
+        public readonly array $findings,
+        public readonly array $checks,
+        public readonly array $skipped = [],
+        public readonly array $errors = [],
+        public readonly int $baselined = 0,
+        public readonly int $belowThreshold = 0,
+    ) {}
+
+    public function hasFindingsAtOrAbove(Severity $threshold): bool
+    {
+        foreach ($this->findings as $finding) {
+            if ($finding->severity->isAtLeast($threshold)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return array<string, int> */
+    public function countsBySeverity(): array
+    {
+        $counts = ['high' => 0, 'medium' => 0, 'low' => 0];
+
+        foreach ($this->findings as $finding) {
+            $counts[$finding->severity->value]++;
+        }
+
+        return $counts;
+    }
+}
