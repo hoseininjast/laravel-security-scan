@@ -27,6 +27,9 @@ final class EloquentModels
     /** @var array<string, array{file: string, node: Node\Stmt\Class_}|null> */
     private array $classes = [];
 
+    /** @var array<string, array{file: string, node: Node\Stmt\Trait_}|null> */
+    private array $traits = [];
+
     private function __construct(private readonly ScanContext $context) {}
 
     /** @return list<ModelInfo> */
@@ -119,14 +122,17 @@ final class EloquentModels
                 }
             }
 
-            $properties = Ast::properties($info['node']);
+            // The class's own properties first, then the properties its traits contribute.
+            foreach ([[$class, $info['node']], ...$this->traitsOf($info['node'])] as [$declarer, $node]) {
+                $properties = Ast::properties($node);
 
-            if ($guarded === null && array_key_exists('guarded', $properties)) {
-                $guarded = ['state' => Ast::isEmptyArray($properties['guarded']) ? 'empty' : 'set', 'class' => $class];
-            }
+                if ($guarded === null && array_key_exists('guarded', $properties)) {
+                    $guarded = ['state' => Ast::isEmptyArray($properties['guarded']) ? 'empty' : 'set', 'class' => $declarer];
+                }
 
-            if ($fillable === null && array_key_exists('fillable', $properties)) {
-                $fillable = ['state' => Ast::isEmptyArray($properties['fillable']) ? 'empty' : 'set', 'class' => $class];
+                if ($fillable === null && array_key_exists('fillable', $properties)) {
+                    $fillable = ['state' => Ast::isEmptyArray($properties['fillable']) ? 'empty' : 'set', 'class' => $declarer];
+                }
             }
         }
 
@@ -141,8 +147,55 @@ final class EloquentModels
             fillable: $fillable['state'] ?? null,
             guarded: $guarded['state'] ?? null,
             guardedDeclaredIn: $declaredIn,
-            guardedDeclaredInFile: $declaredIn !== null ? ($this->classes[$declaredIn]['file'] ?? null) : null,
+            guardedDeclaredInFile: $declaredIn !== null ? ($this->classes[$declaredIn]['file'] ?? $this->traits[$declaredIn]['file'] ?? null) : null,
         );
+    }
+
+    /**
+     * Traits used by a class or trait, recursively (nearest first), as [name, node] pairs.
+     *
+     * @return list<array{0: string, 1: Node\Stmt\Trait_}>
+     */
+    private function traitsOf(Node\Stmt\ClassLike $node, int $depth = 0): array
+    {
+        if ($depth > 5) {
+            return [];
+        }
+
+        $found = [];
+
+        foreach (Ast::traitUses($node) as $trait) {
+            $info = $this->traitInfo($trait);
+
+            if ($info !== null) {
+                $found[] = [$trait, $info['node']];
+                array_push($found, ...$this->traitsOf($info['node'], $depth + 1));
+            }
+        }
+
+        return $found;
+    }
+
+    /** @return array{file: string, node: Node\Stmt\Trait_}|null */
+    private function traitInfo(string $trait): ?array
+    {
+        if (array_key_exists($trait, $this->traits)) {
+            return $this->traits[$trait];
+        }
+
+        $file = $this->context->classes->fileFor($trait);
+
+        if ($file === null) {
+            return $this->traits[$trait] = null;
+        }
+
+        foreach (Ast::traits($this->context->parser->parseFile($file) ?? []) as $node) {
+            if (Ast::className($node) === $trait) {
+                return $this->traits[$trait] = ['file' => $file, 'node' => $node];
+            }
+        }
+
+        return $this->traits[$trait] = null;
     }
 
     /** @return array{file: string, node: Node\Stmt\Class_}|null */

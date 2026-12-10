@@ -17,7 +17,7 @@ final class Ast
      *
      * @return array<string, Node\Expr|null>
      */
-    public static function properties(Node\Stmt\Class_ $class): array
+    public static function properties(Node\Stmt\ClassLike $class): array
     {
         $properties = [];
 
@@ -52,6 +52,36 @@ final class Ast
         return $names;
     }
 
+    /**
+     * Fully qualified names of the traits a class or trait uses directly.
+     *
+     * @return list<string>
+     */
+    public static function traitUses(Node\Stmt\ClassLike $class): array
+    {
+        $traits = [];
+
+        foreach ($class->stmts as $stmt) {
+            if ($stmt instanceof Node\Stmt\TraitUse) {
+                foreach ($stmt->traits as $trait) {
+                    $traits[] = $trait->toString();
+                }
+            }
+        }
+
+        return $traits;
+    }
+
+    /**
+     * @param  list<Node>  $ast
+     * @return list<Node\Stmt\Trait_>
+     */
+    public static function traits(array $ast): array
+    {
+        /** @var list<Node\Stmt\Trait_> */
+        return array_values((new NodeFinder)->findInstanceOf($ast, Node\Stmt\Trait_::class));
+    }
+
     /** @param  list<Node>  $ast
      * @return list<Node\Stmt\Class_>
      */
@@ -64,7 +94,7 @@ final class Ast
         ));
     }
 
-    public static function className(Node\Stmt\Class_ $class): string
+    public static function className(Node\Stmt\ClassLike $class): string
     {
         if (isset($class->namespacedName)) {
             return $class->namespacedName->toString();

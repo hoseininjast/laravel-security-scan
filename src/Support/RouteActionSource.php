@@ -7,7 +7,9 @@ namespace Hoseininjast\SecurityScan\Support;
 use Closure;
 use Hoseininjast\SecurityScan\ScanContext;
 use Illuminate\Routing\Route;
+use Illuminate\Routing\RouteAction;
 use PhpParser\Node;
+use PhpParser\NodeFinder;
 use ReflectionFunction;
 
 /**
@@ -30,6 +32,10 @@ final class RouteActionSource
     public static function for(Route $route, ScanContext $context): ?self
     {
         $uses = $route->getAction('uses');
+
+        if (RouteAction::containsSerializedClosure($route->getAction())) {
+            return is_string($uses) ? self::forSerializedClosure($uses, $context) : null;
+        }
 
         if ($uses instanceof Closure) {
             return self::forClosure($uses);
@@ -67,6 +73,40 @@ final class RouteActionSource
         }
 
         return new self($file, $start, $end, $code, $types);
+    }
+
+    /**
+     * Closures in cached routes (php artisan route:cache) are stored serialized. The closure's source
+     * code is a plain string inside that payload, so it is read as text: the payload is never
+     * unserialized, because unserializing a closure evaluates its code.
+     */
+    private static function forSerializedClosure(string $serialized, ScanContext $context): ?self
+    {
+        $marker = 's:8:"function";s:';
+        $at = strpos($serialized, $marker);
+
+        if ($at === false || preg_match('/\G(\d+):"/', $serialized, $m, 0, $at + strlen($marker)) !== 1) {
+            return null;
+        }
+
+        $code = substr($serialized, $at + strlen($marker) + strlen($m[0]), (int) $m[1]);
+
+        $types = [];
+        $ast = $context->parser->parseCode('<?php '.$code.';');
+        $function = $ast === null ? null : (new NodeFinder)->findFirst($ast, static fn (Node $n): bool => $n instanceof Node\Expr\Closure || $n instanceof Node\Expr\ArrowFunction);
+
+        if ($function instanceof Node\Expr\Closure || $function instanceof Node\Expr\ArrowFunction) {
+            foreach ($function->params as $param) {
+                if ($param->type instanceof Node\Name) {
+                    $types[] = ltrim($param->type->toString(), '\\');
+                }
+            }
+        }
+
+        // The code now lives in the route cache file; there is no meaningful line number.
+        $cache = $context->path('bootstrap/cache/routes-v7.php');
+
+        return new self($cache, 0, 0, $code, $types);
     }
 
     private static function forMethod(ScanContext $context, string $class, string $method): ?self

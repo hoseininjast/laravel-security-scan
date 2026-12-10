@@ -15,6 +15,8 @@ final class ScanResult
      * @param  array<string, string>  $errors  check ID => error message for checks that failed to run
      * @param  int  $baselined  number of findings suppressed by the baseline
      * @param  int  $belowThreshold  number of findings hidden by the severity filter
+     * @param  int  $suppressed  number of findings silenced by a `security-scan-ignore` comment
+     * @param  list<array{id: string, fingerprint: string, file: string|null}>  $staleBaseline  baseline entries that matched nothing
      */
     public function __construct(
         public readonly string $environment,
@@ -25,6 +27,8 @@ final class ScanResult
         public readonly array $errors = [],
         public readonly int $baselined = 0,
         public readonly int $belowThreshold = 0,
+        public readonly int $suppressed = 0,
+        public readonly array $staleBaseline = [],
     ) {}
 
     public function hasFindingsAtOrAbove(Severity $threshold): bool

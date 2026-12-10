@@ -12,7 +12,16 @@ final class JsonFormatter implements Formatter
 {
     public function render(ScanResult $result, OutputInterface $output): void
     {
-        $document = [
+        $output->writeln(
+            (string) json_encode(self::document($result), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            OutputInterface::OUTPUT_RAW,
+        );
+    }
+
+    /** @return array<string, mixed> */
+    public static function document(ScanResult $result): array
+    {
+        return [
             'tool' => 'laravel-security-scan',
             'environment' => $result->environment,
             'production' => $result->production,
@@ -20,17 +29,14 @@ final class JsonFormatter implements Formatter
                 ...$result->countsBySeverity(),
                 'total' => count($result->findings),
                 'baselined' => $result->baselined,
+                'suppressed' => $result->suppressed,
                 'below_threshold' => $result->belowThreshold,
             ],
             'findings' => $result->findings,
             'checks_run' => array_map(static fn (Check $c): string => $c->id(), $result->checks),
             'checks_skipped' => array_map(static fn (Check $c): array => ['id' => $c->id(), 'reason' => 'production only'], $result->skipped),
+            'stale_baseline' => $result->staleBaseline,
             'errors' => (object) $result->errors,
         ];
-
-        $output->writeln(
-            (string) json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-            OutputInterface::OUTPUT_RAW,
-        );
     }
 }

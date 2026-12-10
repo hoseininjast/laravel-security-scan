@@ -18,6 +18,29 @@ final class Scanner
         return $this->checks;
     }
 
+    /**
+     * A scanner limited to the given check IDs (when $only is not empty) minus $skip.
+     *
+     * @param  list<string>  $only
+     * @param  list<string>  $skip
+     *
+     * @throws \InvalidArgumentException for an ID that is not a registered check
+     */
+    public function filtered(array $only, array $skip): self
+    {
+        $known = array_map(static fn (Check $c): string => $c->id(), $this->checks);
+        $unknown = array_values(array_diff([...$only, ...$skip], $known));
+
+        if ($unknown !== []) {
+            throw new \InvalidArgumentException('Unknown check ID: '.implode(', ', $unknown).'. Known IDs: '.implode(', ', $known).'.');
+        }
+
+        return new self(array_values(array_filter(
+            $this->checks,
+            static fn (Check $c): bool => ($only === [] || in_array($c->id(), $only, true)) && ! in_array($c->id(), $skip, true),
+        )));
+    }
+
     public function scan(ScanContext $context, Severity $threshold = Severity::Low, ?Baseline $baseline = null): ScanResult
     {
         $findings = [];
@@ -26,7 +49,10 @@ final class Scanner
         $errors = [];
         $baselined = 0;
         $below = 0;
+        $suppressed = 0;
         $seen = [];
+        $matched = [];
+        $suppressions = new Suppressions($context);
 
         foreach ($this->checks as $check) {
             if ($check->productionOnly() && ! $context->isProduction()) {
@@ -47,7 +73,14 @@ final class Scanner
                     $seen[$fingerprint] = true;
 
                     if ($baseline?->contains($finding)) {
+                        $matched[$fingerprint] = true;
                         $baselined++;
+
+                        continue;
+                    }
+
+                    if ($suppressions->suppresses($finding)) {
+                        $suppressed++;
 
                         continue;
                     }
@@ -77,6 +110,11 @@ final class Scanner
             errors: $errors,
             baselined: $baselined,
             belowThreshold: $below,
+            suppressed: $suppressed,
+            staleBaseline: $baseline?->stale(
+                $matched,
+                array_values(array_diff(array_map(static fn (Check $c): string => $c->id(), $ran), array_keys($errors))),
+            ) ?? [],
         );
     }
 }

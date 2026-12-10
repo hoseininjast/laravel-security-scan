@@ -71,9 +71,9 @@ it('runs production-only checks when the environment is production', function ()
 it('exits non-zero in CI mode only for findings at or above the threshold', function () {
     expect(scan(['--ci' => true])[0])->toBe(1);
 
-    // Without the public/ files check, the insecure fixture has medium findings but no high ones
-    // (production-only checks are skipped in the testing environment).
-    config(['security-scan.disabled' => ['LSS010']]);
+    // Without the public/ files, CSRF and mass assignment checks, the insecure fixture has medium findings
+    // but no high ones (production-only checks are skipped in the testing environment).
+    config(['security-scan.disabled' => ['LSS010', 'LSS031', 'LSS060']]);
 
     expect(scan(['--ci' => true, '--severity' => 'medium'])[0])->toBe(1)
         ->and(scan(['--ci' => true, '--severity' => 'high'])[0])->toBe(0)
@@ -113,7 +113,29 @@ it('rejects invalid options with exit code 2', function (array $options) {
     'format' => [['--format' => 'xml']],
     'severity' => [['--severity' => 'critical']],
     'missing baseline' => [['--baseline' => '/does/not/exist.json']],
+    'unknown check in --only' => [['--only' => 'LSS001,LSS999']],
+    'unknown check in --skip' => [['--skip' => 'nope']],
 ]);
+
+it('runs only the requested checks', function () {
+    [, $output] = scan(['--format' => 'json', '--only' => 'lss060, LSS061']);
+    $json = json_decode($output, true);
+
+    expect($json['checks_run'])->toBe(['LSS060', 'LSS061'])
+        ->and(array_values(array_unique(array_column($json['findings'], 'id'))))->toEqualCanonicalizing(['LSS060', 'LSS061']);
+
+    [, $output] = scan(['--format' => 'json', '--skip' => 'LSS060']);
+    expect(json_decode($output, true)['checks_run'])->not->toContain('LSS060');
+});
+
+it('outputs Markdown for pull request comments', function () {
+    [, $output] = scan(['--format' => 'markdown']);
+
+    expect($output)->toStartWith('## Laravel Security Scan')
+        ->toContain('| | ID | Finding | Location |')
+        ->toContain(':orange_circle: Medium | LSS060')
+        ->toContain('<details><summary>How to fix</summary>');
+});
 
 it('never writes to the scanned application', function () {
     $before = fixtureSnapshot(self::fixturePath());

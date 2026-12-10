@@ -54,7 +54,7 @@ final class UndeclaredMassAssignmentCheck extends AbstractCheck
     {
         return [
             'Read-only models or models that are never mass assigned. Nothing is exploitable here; disable LSS061 if you prefer the default.',
-            'Mass assignment rules declared in a trait or set at runtime (e.g. in a constructor), which this static check does not follow.',
+            'Mass assignment rules set at runtime (e.g. in a constructor or with mergeFillable()), which this static check does not follow.',
         ];
     }
 

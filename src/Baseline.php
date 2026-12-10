@@ -16,12 +16,13 @@ use InvalidArgumentException;
  *     ]
  *   }
  *
- * The scanner never writes this file. `--generate-baseline` prints it to stdout.
+ * The scanner never writes this file. `--generate-baseline` prints it to stdout. Entries that no
+ * longer match any finding are reported as stale so the file can be cleaned up.
  */
 final class Baseline
 {
-    /** @param  array<string, true>  $fingerprints */
-    private function __construct(private readonly array $fingerprints) {}
+    /** @param  array<string, array{id: string, fingerprint: string, file: string|null}>  $entries  keyed by fingerprint */
+    private function __construct(private readonly array $entries) {}
 
     public static function fromFile(string $path): self
     {
@@ -35,24 +36,44 @@ final class Baseline
             throw new InvalidArgumentException("Baseline file is not valid: {$path}");
         }
 
-        $fingerprints = [];
+        $entries = [];
         foreach ($data['findings'] as $entry) {
             if (is_array($entry) && isset($entry['fingerprint']) && is_string($entry['fingerprint'])) {
-                $fingerprints[$entry['fingerprint']] = true;
+                $entries[$entry['fingerprint']] = [
+                    'id' => is_string($entry['id'] ?? null) ? $entry['id'] : '',
+                    'fingerprint' => $entry['fingerprint'],
+                    'file' => is_string($entry['file'] ?? null) ? $entry['file'] : null,
+                ];
             }
         }
 
-        return new self($fingerprints);
+        return new self($entries);
     }
 
     public function contains(Finding $finding): bool
     {
-        return isset($this->fingerprints[$finding->fingerprint()]);
+        return isset($this->entries[$finding->fingerprint()]);
     }
 
     public function count(): int
     {
-        return count($this->fingerprints);
+        return count($this->entries);
+    }
+
+    /**
+     * Entries that matched none of the given fingerprints, limited to checks that actually ran:
+     * an entry for a production-only check is not stale just because this run was not production.
+     *
+     * @param  array<string, true>  $matched  fingerprints that matched a finding
+     * @param  list<string>  $ranCheckIds
+     * @return list<array{id: string, fingerprint: string, file: string|null}>
+     */
+    public function stale(array $matched, array $ranCheckIds): array
+    {
+        return array_values(array_filter(
+            $this->entries,
+            static fn (array $entry): bool => ! isset($matched[$entry['fingerprint']]) && in_array($entry['id'], $ranCheckIds, true),
+        ));
     }
 
     /** @param  list<Finding>  $findings */

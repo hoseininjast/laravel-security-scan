@@ -86,7 +86,7 @@ final class AuthRouteThrottleCheck extends AbstractCheck
                 "{$label} has no throttle middleware and no visible RateLimiter use.",
                 'route:'.($route->getName() ?? $route->uri()),
                 file: $source !== null ? $context->relativePath($source->file) : null,
-                line: $source?->startLine,
+                line: $source?->startLine ?: null,
             );
         }
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Post;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -16,6 +17,8 @@ class AuthController
 
     public function register(Request $request)
     {
+        Post::query()->create($request->all());
+
         return redirect('/');
     }
 }

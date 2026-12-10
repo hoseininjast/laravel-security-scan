@@ -11,6 +11,42 @@ or **Added** with the check ID.
 
 ## [Unreleased]
 
+Version 2.0.0.
+
+### Added
+
+- **Dashboard** at `/security-scan`, off by default (`SECURITY_SCAN_DASHBOARD=true`). Overview with a trend of recent
+  scans and new/resolved findings, filterable findings, finding detail with source lines, check catalogue and scan
+  history. English and Persian (RTL), light and dark themes, no external assets. Access through the
+  `viewSecurityScan` gate (local environment only until it is defined). "Scan now" is rate limited and can run on a
+  queue.
+- Scan history: `--save` and `--trigger=cli|schedule` store results in `storage/app/security-scan`.
+- `--format=markdown` and `--format=html`.
+- `--only=` and `--skip=` to choose checks.
+- Inline suppressions: `// security-scan-ignore LSS070: reason` on the reported line or the line above.
+- Stale baseline entries (fixed findings still listed in the baseline) are reported.
+- Checks:
+  - LSS011 Default filesystem disk is public
+  - LSS031 CSRF exceptions (`*`, sensitive paths, `web` group without CSRF, routes excluding it); understands
+    Laravel 13's `PreventRequestForgery`
+  - LSS053 Horizon, Pulse and Log Viewer open to everyone or to any signed-in user (production)
+  - LSS054 This package's dashboard enabled with an open gate (production)
+  - LSS101 Sanctum wildcard stateful domains; token expiry left unset while the app issues tokens (review)
+- LSS060 and LSS061 follow traits, so `$guarded = []` set in a trait is found.
+- LSS060 reports **high** when a model with `$guarded = []` receives unfiltered request data
+  (`Model::create($request->all())` and similar).
+- Route checks work with cached routes (`route:cache`); cached closures are read as text, never unserialized.
+- CI installs the package into a fresh Laravel 10, 11, 12 and 13 app and expects zero findings.
+
+### Changed
+
+- **Requires `laravel/framework`** instead of the individual `illuminate/*` packages.
+- LSS090 reports Ignition's `_ignition/*` routes only in production with `APP_DEBUG` on: Ignition answers 404 on them
+  otherwise. Stock Laravel 10 apps no longer get three high findings.
+- Baselines also record each entry's file. Existing baseline files keep working.
+- `composer audit` runs with an explicit PHP CLI binary and passes `HOME`/`COMPOSER_HOME`, so it also works from web
+  workers (the dashboard).
+
 ## [1.0.0] - 2026-12-11
 
 First stable release.
