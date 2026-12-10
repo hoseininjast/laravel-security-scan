@@ -10,6 +10,7 @@ use Hoseininjast\SecurityScan\Formatters\JsonFormatter;
 use Hoseininjast\SecurityScan\Formatters\MarkdownFormatter;
 use Hoseininjast\SecurityScan\Formatters\SarifFormatter;
 use Hoseininjast\SecurityScan\Formatters\TableFormatter;
+use Hoseininjast\SecurityScan\History\ScanHistory;
 use Hoseininjast\SecurityScan\ScanContextFactory;
 use Hoseininjast\SecurityScan\Scanner;
 use Hoseininjast\SecurityScan\Severity;
@@ -34,11 +35,12 @@ final class SecurityScanCommand extends Command
         {--generate-baseline : Print a baseline JSON document of the current findings to stdout (nothing is written to disk)}
         {--only= : Run only these checks (comma-separated IDs, e.g. LSS001,LSS031)}
         {--skip= : Skip these checks (comma-separated IDs)}
+        {--save : Also store the report in the scan history (storage/app/security-scan), e.g. for the dashboard}
         {--no-composer-audit : Skip running composer audit}';
 
     protected $description = 'Scan the Laravel application configuration for common security problems (read-only).';
 
-    public function handle(Scanner $scanner, ScanContextFactory $contexts): int
+    public function handle(Scanner $scanner, ScanContextFactory $contexts, ScanHistory $history): int
     {
         $format = strtolower((string) $this->option('format'));
         $severity = Severity::tryFrom(strtolower((string) $this->option('severity')));
@@ -74,8 +76,18 @@ final class SecurityScanCommand extends Command
 
         $this->bootHttpKernel();
 
+        $started = hrtime(true);
         $context = $contexts->make(composerAudit: ! $this->option('no-composer-audit'));
         $result = $scanner->scan($context, $severity, $baseline);
+
+        if ($this->option('save') && ! $this->option('generate-baseline')) {
+            try {
+                $saved = $history->save($result, 'cli', $severity->value, (int) ((hrtime(true) - $started) / 1_000_000));
+                $this->stderr("Saved scan {$saved->id} to {$history->directory()}.", error: false);
+            } catch (Throwable $e) {
+                $this->stderr('Could not save the scan: '.$e->getMessage());
+            }
+        }
 
         if ($this->option('generate-baseline')) {
             $this->output->write(Baseline::render($result->findings), false, OutputInterface::OUTPUT_RAW);
@@ -148,10 +160,10 @@ final class SecurityScanCommand extends Command
         }
     }
 
-    private function stderr(string $message): void
+    private function stderr(string $message, bool $error = true): void
     {
         $output = $this->output->getOutput();
         $target = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;
-        $target->writeln("<error>{$message}</error>");
+        $target->writeln($error ? "<error>{$message}</error>" : " <fg=gray>{$message}</>");
     }
 }

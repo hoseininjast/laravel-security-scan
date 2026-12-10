@@ -71,4 +71,20 @@ return [
         'timeout' => 120,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Scan history
+    |--------------------------------------------------------------------------
+    |
+    | `security:scan --save` and the dashboard's "Scan now" button store the
+    | JSON report here (null = storage/app/security-scan). Only the newest
+    | `keep` scans are kept. Nothing is written unless you ask for it.
+    |
+    */
+
+    'history' => [
+        'path' => env('SECURITY_SCAN_HISTORY_PATH'),
+        'keep' => 50,
+    ],
+
 ];

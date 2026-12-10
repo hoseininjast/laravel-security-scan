@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Hoseininjast\SecurityScan;
 
 use Hoseininjast\SecurityScan\Console\SecurityScanCommand;
+use Hoseininjast\SecurityScan\History\ScanHistory;
 use Illuminate\Support\ServiceProvider;
 
 final class SecurityScanServiceProvider extends ServiceProvider
@@ -27,6 +28,15 @@ final class SecurityScanServiceProvider extends ServiceProvider
             }
 
             return new Scanner($checks);
+        });
+
+        $this->app->singleton(ScanHistory::class, function ($app): ScanHistory {
+            $path = $app['config']->get('security-scan.history.path');
+
+            return new ScanHistory(
+                is_string($path) && $path !== '' ? rtrim($path, '/\\') : $app->storagePath('app/security-scan'),
+                (int) $app['config']->get('security-scan.history.keep', 50),
+            );
         });
     }
 

@@ -12,7 +12,16 @@ final class JsonFormatter implements Formatter
 {
     public function render(ScanResult $result, OutputInterface $output): void
     {
-        $document = [
+        $output->writeln(
+            (string) json_encode(self::document($result), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            OutputInterface::OUTPUT_RAW,
+        );
+    }
+
+    /** @return array<string, mixed> */
+    public static function document(ScanResult $result): array
+    {
+        return [
             'tool' => 'laravel-security-scan',
             'environment' => $result->environment,
             'production' => $result->production,
@@ -29,10 +38,5 @@ final class JsonFormatter implements Formatter
             'stale_baseline' => $result->staleBaseline,
             'errors' => (object) $result->errors,
         ];
-
-        $output->writeln(
-            (string) json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-            OutputInterface::OUTPUT_RAW,
-        );
     }
 }
