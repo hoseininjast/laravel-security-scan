@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Http\Middleware\TrustProxies;
+use YourVendor\SecurityScan\Checks\TrustedProxiesCheck;
+
+it('flags trustProxies(at: "*") in bootstrap/app.php', function () {
+    $findings = $this->runCheck(new TrustedProxiesCheck, $this->fixtureContext('insecure'));
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->file)->toBe('bootstrap/app.php');
+});
+
+it('accepts an explicit list of proxies', function () {
+    expect($this->runCheck(new TrustedProxiesCheck, $this->fixtureContext('secure')))->toBeEmpty();
+});
+
+it('flags the Laravel 10 TrustProxies middleware with $proxies = "*"', function () {
+    $context = $this->fixtureContext('insecure');
+    $withoutBootstrap = new YourVendor\SecurityScan\ScanContext(
+        $context->basePath.'/app', $context->publicPath, 'production', $context->config, $context->router,
+        ['production'], [], [], $context->parser, $context->classes,
+    );
+
+    $findings = $this->runCheck(new TrustedProxiesCheck, $withoutBootstrap);
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->message)->toContain('App\\Http\\Middleware\\TrustProxies');
+});
+
+it('reads the runtime TrustProxies configuration', function () {
+    if (! property_exists(TrustProxies::class, 'alwaysTrustProxies')) {
+        $this->markTestSkipped('TrustProxies::at() is not available in this Laravel version.');
+    }
+
+    TrustProxies::at('*');
+
+    expect($this->runCheck(new TrustedProxiesCheck, $this->fixtureContext('secure')))->toHaveCount(1);
+});
