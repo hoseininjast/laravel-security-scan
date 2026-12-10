@@ -1,0 +1,2 @@
+providers:
+  - YourVendor\SecurityScan\SecurityScanServiceProvider

@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace YourVendor\SecurityScan\Console;
+
+use Illuminate\Console\Command;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use InvalidArgumentException;
+use Symfony\Component\Console\Output\ConsoleOutputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+use Throwable;
+use YourVendor\SecurityScan\Baseline;
+use YourVendor\SecurityScan\Formatters\Formatter;
+use YourVendor\SecurityScan\Formatters\JsonFormatter;
+use YourVendor\SecurityScan\Formatters\SarifFormatter;
+use YourVendor\SecurityScan\Formatters\TableFormatter;
+use YourVendor\SecurityScan\Scanner;
+use YourVendor\SecurityScan\ScanContextFactory;
+use YourVendor\SecurityScan\Severity;
+
+final class SecurityScanCommand extends Command
+{
+    public const EXIT_FINDINGS = 1;
+
+    public const EXIT_USAGE = 2;
+
+    protected $signature = 'security:scan
+        {--format=table : Output format: table, json or sarif}
+        {--severity=low : Minimum severity to report and to fail on: low, medium or high}
+        {--ci : Exit with code 1 when there are findings at or above --severity}
+        {--baseline= : Ignore findings listed in a baseline file (default path from config: security-scan-baseline.json)}
+        {--generate-baseline : Print a baseline JSON document of the current findings to stdout (nothing is written to disk)}
+        {--no-composer-audit : Skip running composer audit}';
+
+    protected $description = 'Scan the Laravel application configuration for common security problems (read-only).';
+
+    public function handle(Scanner $scanner, ScanContextFactory $contexts): int
+    {
+        $format = strtolower((string) $this->option('format'));
+        $severity = Severity::tryFrom(strtolower((string) $this->option('severity')));
+        $formatter = $this->formatter($format);
+
+        if ($formatter === null) {
+            $this->stderr("Unknown --format \"{$format}\". Use table, json or sarif.");
+
+            return self::EXIT_USAGE;
+        }
+
+        if ($severity === null) {
+            $this->stderr('Unknown --severity "'.$this->option('severity').'". Use low, medium or high.');
+
+            return self::EXIT_USAGE;
+        }
+
+        try {
+            $baseline = $this->loadBaseline();
+        } catch (InvalidArgumentException $e) {
+            $this->stderr($e->getMessage());
+
+            return self::EXIT_USAGE;
+        }
+
+        $this->bootHttpKernel();
+
+        $context = $contexts->make(composerAudit: ! $this->option('no-composer-audit'));
+        $result = $scanner->scan($context, $severity, $baseline);
+
+        if ($this->option('generate-baseline')) {
+            $this->output->write(Baseline::render($result->findings), false, OutputInterface::OUTPUT_RAW);
+
+            return self::SUCCESS;
+        }
+
+        $formatter->render($result, $this->output->getOutput());
+
+        if ($format !== 'table') {
+            foreach ($result->errors as $id => $message) {
+                $this->stderr("Check {$id} could not run: {$message}");
+            }
+        }
+
+        return $this->option('ci') && $result->hasFindingsAtOrAbove($severity)
+            ? self::EXIT_FINDINGS
+            : self::SUCCESS;
+    }
+
+    private function formatter(string $format): ?Formatter
+    {
+        return match ($format) {
+            'table' => new TableFormatter,
+            'json' => new JsonFormatter,
+            'sarif' => new SarifFormatter,
+            default => null,
+        };
+    }
+
+    private function loadBaseline(): ?Baseline
+    {
+        if (! $this->input->hasParameterOption('--baseline')) {
+            return null;
+        }
+
+        $path = $this->option('baseline');
+        $path = is_string($path) && $path !== '' ? $path : (string) config('security-scan.baseline', 'security-scan-baseline.json');
+
+        if (! str_starts_with($path, '/') && preg_match('/^[A-Za-z]:[\\\\\/]/', $path) !== 1) {
+            $path = $this->laravel->basePath($path);
+        }
+
+        return Baseline::fromFile($path);
+    }
+
+    /**
+     * Building the HTTP kernel applies middleware configuration (groups, trusted proxies) to the
+     * router, exactly as a web request would. No request is handled and no middleware runs.
+     */
+    private function bootHttpKernel(): void
+    {
+        try {
+            if ($this->laravel->bound(HttpKernel::class)) {
+                $this->laravel->make(HttpKernel::class);
+            }
+        } catch (Throwable) {
+            // Not fatal: route middleware groups may be incomplete.
+        }
+    }
+
+    private function stderr(string $message): void
+    {
+        $output = $this->output->getOutput();
+        $target = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;
+        $target->writeln("<error>{$message}</error>");
+    }
+}
