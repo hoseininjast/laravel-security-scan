@@ -68,7 +68,7 @@ jobs:
           composer update --prefer-dist --no-interaction --no-progress
 
       - name: Show installed versions
-        run: composer show laravel/framework orchestra/testbench pestphp/pest nikic/php-parser
+        run: composer show | grep -E "^(laravel/framework|orchestra/testbench|pestphp/pest|nikic/php-parser) "
 
       - name: Run tests
         run: vendor/bin/pest --colors=always
