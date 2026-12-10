@@ -7,6 +7,7 @@ namespace Hoseininjast\SecurityScan\Console;
 use Hoseininjast\SecurityScan\Baseline;
 use Hoseininjast\SecurityScan\Formatters\Formatter;
 use Hoseininjast\SecurityScan\Formatters\JsonFormatter;
+use Hoseininjast\SecurityScan\Formatters\MarkdownFormatter;
 use Hoseininjast\SecurityScan\Formatters\SarifFormatter;
 use Hoseininjast\SecurityScan\Formatters\TableFormatter;
 use Hoseininjast\SecurityScan\ScanContextFactory;
@@ -26,11 +27,13 @@ final class SecurityScanCommand extends Command
     public const EXIT_USAGE = 2;
 
     protected $signature = 'security:scan
-        {--format=table : Output format: table, json or sarif}
+        {--format=table : Output format: table, json, sarif or markdown}
         {--severity=low : Minimum severity to report and to fail on: low, medium or high}
         {--ci : Exit with code 1 when there are findings at or above --severity}
         {--baseline= : Ignore findings listed in a baseline file (default path from config: security-scan-baseline.json)}
         {--generate-baseline : Print a baseline JSON document of the current findings to stdout (nothing is written to disk)}
+        {--only= : Run only these checks (comma-separated IDs, e.g. LSS001,LSS031)}
+        {--skip= : Skip these checks (comma-separated IDs)}
         {--no-composer-audit : Skip running composer audit}';
 
     protected $description = 'Scan the Laravel application configuration for common security problems (read-only).';
@@ -42,7 +45,7 @@ final class SecurityScanCommand extends Command
         $formatter = $this->formatter($format);
 
         if ($formatter === null) {
-            $this->stderr("Unknown --format \"{$format}\". Use table, json or sarif.");
+            $this->stderr("Unknown --format \"{$format}\". Use table, json, sarif or markdown.");
 
             return self::EXIT_USAGE;
         }
@@ -55,6 +58,14 @@ final class SecurityScanCommand extends Command
 
         try {
             $baseline = $this->loadBaseline();
+        } catch (InvalidArgumentException $e) {
+            $this->stderr($e->getMessage());
+
+            return self::EXIT_USAGE;
+        }
+
+        try {
+            $scanner = $scanner->filtered($this->ids('only'), $this->ids('skip'));
         } catch (InvalidArgumentException $e) {
             $this->stderr($e->getMessage());
 
@@ -91,8 +102,19 @@ final class SecurityScanCommand extends Command
             'table' => new TableFormatter,
             'json' => new JsonFormatter,
             'sarif' => new SarifFormatter,
+            'markdown', 'md' => new MarkdownFormatter,
             default => null,
         };
+    }
+
+    /** @return list<string> */
+    private function ids(string $option): array
+    {
+        $value = $this->option($option);
+
+        return is_string($value) && $value !== ''
+            ? array_values(array_filter(array_map(static fn (string $id): string => strtoupper(trim($id)), explode(',', $value))))
+            : [];
     }
 
     private function loadBaseline(): ?Baseline

@@ -60,13 +60,24 @@ final class TableFormatter implements Formatter
             $output->writeln(" <error> ERROR </error> {$id} could not run: {$message}");
         }
 
+        if ($result->staleBaseline !== []) {
+            $output->writeln(sprintf(' <comment>%d baseline entries no longer match any finding and can be removed:</comment>', count($result->staleBaseline)));
+
+            foreach ($result->staleBaseline as $entry) {
+                $output->writeln(sprintf('   <fg=gray>%s %s%s</>', $entry['id'], $entry['fingerprint'], $entry['file'] !== null ? ' ('.$entry['file'].')' : ''));
+            }
+
+            $output->writeln('');
+        }
+
         $counts = $result->countsBySeverity();
         $output->writeln(sprintf(
-            ' <options=bold>Summary:</> <fg=red>%d high</>, <fg=yellow>%d medium</>, %d low%s%s',
+            ' <options=bold>Summary:</> <fg=red>%d high</>, <fg=yellow>%d medium</>, %d low%s%s%s',
             $counts['high'],
             $counts['medium'],
             $counts['low'],
             $result->baselined > 0 ? ", {$result->baselined} suppressed by baseline" : '',
+            $result->suppressed > 0 ? ", {$result->suppressed} suppressed inline" : '',
             $result->belowThreshold > 0 ? ", {$result->belowThreshold} below severity threshold" : '',
         ));
         $output->writeln('');

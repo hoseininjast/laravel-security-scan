@@ -20,11 +20,13 @@ final class JsonFormatter implements Formatter
                 ...$result->countsBySeverity(),
                 'total' => count($result->findings),
                 'baselined' => $result->baselined,
+                'suppressed' => $result->suppressed,
                 'below_threshold' => $result->belowThreshold,
             ],
             'findings' => $result->findings,
             'checks_run' => array_map(static fn (Check $c): string => $c->id(), $result->checks),
             'checks_skipped' => array_map(static fn (Check $c): array => ['id' => $c->id(), 'reason' => 'production only'], $result->skipped),
+            'stale_baseline' => $result->staleBaseline,
             'errors' => (object) $result->errors,
         ];
 
