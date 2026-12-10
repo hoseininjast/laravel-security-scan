@@ -59,10 +59,17 @@ final class ScanContext
 
     public function relativePath(string $absolute): string
     {
-        $base = rtrim(str_replace('\\', '/', $this->basePath), '/').'/';
         $path = str_replace('\\', '/', $absolute);
 
-        return str_starts_with($path, $base) ? substr($path, strlen($base)) : $path;
+        foreach (array_unique([$this->basePath, (string) realpath($this->basePath)]) as $candidate) {
+            $base = rtrim(str_replace('\\', '/', $candidate), '/').'/';
+
+            if ($candidate !== '' && str_starts_with($path, $base)) {
+                return substr($path, strlen($base));
+            }
+        }
+
+        return $path;
     }
 
     public function path(string $relative = ''): string
