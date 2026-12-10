@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Http\Middleware\TrustProxies;
 use YourVendor\SecurityScan\Checks\TrustedProxiesCheck;
+use YourVendor\SecurityScan\ScanContext;
 
 it('flags trustProxies(at: "*") in bootstrap/app.php', function () {
     $findings = $this->runCheck(new TrustedProxiesCheck, $this->fixtureContext('insecure'));
@@ -18,7 +19,7 @@ it('accepts an explicit list of proxies', function () {
 
 it('flags the Laravel 10 TrustProxies middleware with $proxies = "*"', function () {
     $context = $this->fixtureContext('insecure');
-    $withoutBootstrap = new YourVendor\SecurityScan\ScanContext(
+    $withoutBootstrap = new ScanContext(
         $context->basePath.'/app', $context->publicPath, 'production', $context->config, $context->router,
         ['production'], [], [], $context->parser, $context->classes,
     );

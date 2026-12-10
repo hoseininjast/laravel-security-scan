@@ -6,6 +6,7 @@ namespace YourVendor\SecurityScan\Checks;
 
 use PhpParser\Node;
 use PhpParser\NodeFinder;
+use YourVendor\SecurityScan\Finding;
 use YourVendor\SecurityScan\ScanContext;
 use YourVendor\SecurityScan\Severity;
 use YourVendor\SecurityScan\Support\EloquentModels;
@@ -88,7 +89,7 @@ final class MassAssignmentCheck extends AbstractCheck
         yield from $this->globalUnguard($context);
     }
 
-    /** @return iterable<\YourVendor\SecurityScan\Finding> */
+    /** @return iterable<Finding> */
     private function globalUnguard(ScanContext $context): iterable
     {
         $finder = new NodeFinder;

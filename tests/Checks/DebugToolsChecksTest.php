@@ -6,7 +6,9 @@ use YourVendor\SecurityScan\Checks\DebugbarCheck;
 use YourVendor\SecurityScan\Checks\IgnitionCheck;
 use YourVendor\SecurityScan\Checks\TelescopeCheck;
 use YourVendor\SecurityScan\FindingKind;
+use YourVendor\SecurityScan\ScanContext;
 use YourVendor\SecurityScan\Severity;
+use YourVendor\SecurityScan\Support\ClassLocator;
 
 const TELESCOPE = 'Laravel\\Telescope\\TelescopeServiceProvider';
 const AUTHORIZE = 'Laravel\\Telescope\\Http\\Middleware\\Authorize';
@@ -44,9 +46,9 @@ describe('LSS050 Telescope', function () {
     it('asks for review when the gate cannot be analysed', function () {
         // A base path without an app provider: the locator finds no TelescopeServiceProvider.
         $context = $this->fixtureContext('secure', ['providers' => [TELESCOPE]]);
-        $context = new YourVendor\SecurityScan\ScanContext(
+        $context = new ScanContext(
             $context->basePath, $context->publicPath, 'production', $context->config, $context->router,
-            ['production'], [], [], $context->parser, new YourVendor\SecurityScan\Support\ClassLocator, null, [TELESCOPE],
+            ['production'], [], [], $context->parser, new ClassLocator, null, [TELESCOPE],
         );
 
         $findings = $this->runCheck(new TelescopeCheck, $context);

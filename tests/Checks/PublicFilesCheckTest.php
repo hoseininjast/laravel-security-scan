@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Filesystem\Filesystem;
 use YourVendor\SecurityScan\Checks\PublicSensitiveFilesCheck;
+use YourVendor\SecurityScan\ScanContext;
 use YourVendor\SecurityScan\Severity;
 
 beforeEach(function () {
@@ -41,7 +42,7 @@ it('flags a .git directory inside public', function () {
     file_put_contents($this->tmp.'/public/.git/HEAD', 'ref: refs/heads/main');
 
     $context = $this->fixtureContext('secure', ['public' => $this->tmp.'/public']);
-    $context = new YourVendor\SecurityScan\ScanContext(
+    $context = new ScanContext(
         $this->tmp, $this->tmp.'/public', 'production', $context->config, $context->router,
         ['production'], [], [], $context->parser, $context->classes,
     );
@@ -53,7 +54,7 @@ it('flags a storage link that exposes all of storage, but not the standard link'
     symlink($this->tmp.'/'.$target, $this->tmp.'/public/storage');
 
     $base = $this->fixtureContext('secure');
-    $context = new YourVendor\SecurityScan\ScanContext(
+    $context = new ScanContext(
         $this->tmp, $this->tmp.'/public', 'production', $base->config, $base->router,
         ['production'], [], [], $base->parser, $base->classes,
     );

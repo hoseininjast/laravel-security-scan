@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace YourVendor\SecurityScan\Checks;
 
-use Illuminate\Routing\Route;
 use YourVendor\SecurityScan\FindingKind;
 use YourVendor\SecurityScan\ScanContext;
 use YourVendor\SecurityScan\Severity;

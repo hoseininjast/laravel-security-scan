@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace YourVendor\SecurityScan\Checks;
 
 use Symfony\Component\Finder\Finder;
+use YourVendor\SecurityScan\Finding;
 use YourVendor\SecurityScan\ScanContext;
 use YourVendor\SecurityScan\Severity;
 
@@ -118,7 +119,7 @@ final class PublicSensitiveFilesCheck extends AbstractCheck
         }
     }
 
-    /** @return iterable<\YourVendor\SecurityScan\Finding> */
+    /** @return iterable<Finding> */
     private function checkStorageLink(ScanContext $context): iterable
     {
         $link = $context->publicPath.'/storage';

@@ -7,8 +7,8 @@ namespace YourVendor\SecurityScan\Checks;
 use PhpParser\Node;
 use ReflectionClass;
 use YourVendor\SecurityScan\ScanContext;
-use YourVendor\SecurityScan\Support\Ast;
 use YourVendor\SecurityScan\Severity;
+use YourVendor\SecurityScan\Support\Ast;
 
 /**
  * Detects "trust every proxy" in the places Laravel configures it:

@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-use YourVendor\SecurityScan\Checks\AbstractCheck;
 use YourVendor\SecurityScan\CheckRegistry;
+use YourVendor\SecurityScan\Checks\AbstractCheck;
 use YourVendor\SecurityScan\Contracts\Check;
+use YourVendor\SecurityScan\Finding;
 use YourVendor\SecurityScan\ScanContext;
 use YourVendor\SecurityScan\Scanner;
 use YourVendor\SecurityScan\Severity;
@@ -15,28 +16,52 @@ function fakeCheck(string $id, callable $run, bool $productionOnly = false): Che
     {
         public function __construct(private string $checkId, private $runner, private bool $prodOnly) {}
 
-        public function id(): string { return $this->checkId; }
+        public function id(): string
+        {
+            return $this->checkId;
+        }
 
-        public function title(): string { return 'Fake'; }
+        public function title(): string
+        {
+            return 'Fake';
+        }
 
-        public function severity(): Severity { return Severity::Medium; }
+        public function severity(): Severity
+        {
+            return Severity::Medium;
+        }
 
-        public function description(): string { return 'Fake check.'; }
+        public function description(): string
+        {
+            return 'Fake check.';
+        }
 
-        public function remediation(): string { return 'Nothing.'; }
+        public function remediation(): string
+        {
+            return 'Nothing.';
+        }
 
-        public function docsUrl(): string { return 'https://example.com'; }
+        public function docsUrl(): string
+        {
+            return 'https://example.com';
+        }
 
-        public function falsePositives(): array { return []; }
+        public function falsePositives(): array
+        {
+            return [];
+        }
 
-        public function productionOnly(): bool { return $this->prodOnly; }
+        public function productionOnly(): bool
+        {
+            return $this->prodOnly;
+        }
 
         public function run(ScanContext $context): iterable
         {
             return ($this->runner)($this);
         }
 
-        public function make(string $key, Severity $severity): YourVendor\SecurityScan\Finding
+        public function make(string $key, Severity $severity): Finding
         {
             return $this->finding('message', $key, $severity);
         }

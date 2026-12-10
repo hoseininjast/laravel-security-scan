@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace YourVendor\SecurityScan;
 
-use YourVendor\SecurityScan\Checks;
-
 final class CheckRegistry
 {
     /**

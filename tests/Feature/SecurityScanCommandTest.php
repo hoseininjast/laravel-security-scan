@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
 use YourVendor\SecurityScan\Formatters\SarifFormatter;
+use YourVendor\SecurityScan\Scanner;
 
 beforeEach(function () {
     // Point the command at the insecure fixture app's code; keep config focused and deterministic.
@@ -126,7 +127,7 @@ it('never writes to the scanned application', function () {
 
 it('respects disabled checks', function () {
     config(['security-scan.disabled' => ['LSS060', 'LSS061', 'LSS070']]);
-    $this->app->forgetInstance(YourVendor\SecurityScan\Scanner::class);
+    $this->app->forgetInstance(Scanner::class);
 
     [, $output] = scan(['--format' => 'json']);
     $ids = array_column(json_decode($output, true)['findings'], 'id');

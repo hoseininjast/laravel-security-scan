@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use Illuminate\Filesystem\Filesystem;
 use YourVendor\SecurityScan\Checks\RawQueryInterpolationCheck;
 use YourVendor\SecurityScan\FindingKind;
+use YourVendor\SecurityScan\ScanContext;
 
 it('flags interpolation, concatenation and sprintf in raw SQL as review items', function () {
     $findings = $this->runCheck(new RawQueryInterpolationCheck, $this->fixtureContext('insecure'));
@@ -36,7 +38,7 @@ it('keeps fingerprints stable when lines move', function () {
     file_put_contents($tmp.'/app/Repositories/PostRepository.php', str_replace('class PostRepository', "// moved\n\nclass PostRepository", $code));
 
     $base = $this->fixtureContext('insecure');
-    $context = new YourVendor\SecurityScan\ScanContext(
+    $context = new ScanContext(
         $tmp, $tmp.'/public', 'production', $base->config, $base->router,
         ['production'], [$tmp.'/app'], [$tmp.'/app'], $base->parser, $base->classes,
     );
@@ -45,5 +47,5 @@ it('keeps fingerprints stable when lines move', function () {
     expect($after->line)->toBe(15)
         ->and($after->fingerprint())->toBe($before);
 
-    (new Illuminate\Filesystem\Filesystem)->deleteDirectory($tmp);
+    (new Filesystem)->deleteDirectory($tmp);
 });

@@ -15,8 +15,8 @@ use YourVendor\SecurityScan\Formatters\Formatter;
 use YourVendor\SecurityScan\Formatters\JsonFormatter;
 use YourVendor\SecurityScan\Formatters\SarifFormatter;
 use YourVendor\SecurityScan\Formatters\TableFormatter;
-use YourVendor\SecurityScan\Scanner;
 use YourVendor\SecurityScan\ScanContextFactory;
+use YourVendor\SecurityScan\Scanner;
 use YourVendor\SecurityScan\Severity;
 
 final class SecurityScanCommand extends Command
