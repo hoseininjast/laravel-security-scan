@@ -9,7 +9,7 @@ Check IDs are part of the public API: they are never renumbered or reused. Raisi
 or adding a check can make a previously green `--ci` run fail, so those changes are listed under **Changed**
 or **Added** with the check ID.
 
-## [Unreleased]
+## [2.1.0] - 2026-12-12
 
 ### Added
 
@@ -22,8 +22,10 @@ or **Added** with the check ID.
   - LSS120 Front-end `VITE_`/`MIX_` env vars with secret-like names (reports variable names only, never values)
   - LSS121 Source maps under `public/build`, `public/js`, `public/css` in production (review)
   - LSS122 `public/hot` (Vite dev server URL) in production (review, production only)
-  - LSS123 Inertia sharing entire models, `config()` or `env()` with the front-end (review)
-  - LSS124 `Inertia::render()` receiving whole models/collections (review)
+  - LSS123 Inertia sharing entire models, the whole authenticated user (`$request->user()`, `auth()->user()`),
+    `config()` or `env()` with the front-end (review)
+  - LSS124 `Inertia::render()` receiving whole models, collections or the authenticated user model
+    (password hash and remember token included) (review)
   - LSS125 Ziggy configured without `only`/`except`/`groups`, exposing every route including admin and internal (review)
   - LSS126 XSS sinks with dynamic data: Vue `v-html`, React `dangerouslySetInnerHTML`, Blade `{!! !!}` (review)
 - Persian translations for all seven new checks.
@@ -38,6 +40,9 @@ or **Added** with the check ID.
 - Stock applications stay quiet: `session()->get()`/`request()->all()` are not mistaken for Eloquent collections,
   `collect([...])` of scalars is not flagged, public-by-design variables (`VITE_PUSHER_APP_KEY`,
   `*_PUBLISHABLE_KEY`) are skipped by LSS120, and Fortify's server-generated `qrCodeSvg` is skipped by LSS126.
+- Pushing a `v*.*.*` tag now validates the commit (Pint, PHPStan, Pest), creates the GitHub Release from the
+  changelog and notifies Packagist. Packagist credentials are optional (`PACKAGIST_USERNAME`,
+  `PACKAGIST_API_TOKEN`); see the README's "Releasing" section.
 
 ## [2.0.0] - 2026-12-11
 

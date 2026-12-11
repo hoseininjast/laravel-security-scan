@@ -2,16 +2,53 @@ name: release
 
 on:
   push:
-    tags: ['v*']
+    tags: ['v*.*.*']
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  release:
+  validate:
+    name: Validate ${{ github.ref_name }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, tokenizer, json, fileinfo
+          coverage: none
+          tools: composer:v2
+
+      # The package supports older Laravel majors with published advisories; its own dev
+      # dependencies require a current framework, so no override is needed here.
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Code style (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Static analysis (PHPStan)
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      - name: Tests (Pest)
+        run: vendor/bin/pest --colors=always
+
+  release:
+    name: Publish ${{ github.ref_name }}
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
       - name: Extract changelog section
         run: |
           version="${GITHUB_REF_NAME#v}"
@@ -21,7 +58,24 @@ jobs:
             found {print}
           ' CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "See CHANGELOG.md" > notes.md
+
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+
+      # Best effort: Packagist also picks tags up on its own. The step is skipped when the
+      # repository secrets are not configured; secrets cannot be used in a step-level `if`.
+      - name: Notify Packagist
+        env:
+          PACKAGIST_USERNAME: ${{ secrets.PACKAGIST_USERNAME }}
+          PACKAGIST_API_TOKEN: ${{ secrets.PACKAGIST_API_TOKEN }}
+        run: |
+          if [ -z "$PACKAGIST_USERNAME" ] || [ -z "$PACKAGIST_API_TOKEN" ]; then
+            echo "Packagist credentials not configured; skipping."
+            exit 0
+          fi
+          curl --fail --silent --show-error \
+            -X POST "https://packagist.org/api/update-package?username=${PACKAGIST_USERNAME}&apiToken=${PACKAGIST_API_TOKEN}" \
+            -H 'Content-Type: application/json' \
+            -d '{"repository":"https://github.com/hoseininjast/laravel-security-scan"}'

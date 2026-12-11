@@ -450,13 +450,14 @@ Every check has a stable ID. Severity is the default; some checks lower it for s
 
 **Inertia::render() receiving whole models or collections** · default severity: medium
 
-**Why it matters:** Passing entire Eloquent models or ->get() collections directly to Inertia::render() exposes all model attributes to the front-end as JSON. This can leak sensitive data like password hashes, remember tokens, internal flags, or pivots. This check flags such patterns for review.
+**Why it matters:** Passing entire Eloquent models or ->get() collections directly to Inertia::render() exposes all model attributes to the front-end as JSON. This also applies to the whole authenticated user model ($request->user(), auth()->user()), which carries the password hash and remember token. This check flags such patterns for review.
 
-**How to fix:** Transform data before passing to Inertia::render(): use API Resources (ModelResource::collection()), ->only() to select specific attributes, or custom arrays. Example: $users = User::all()->map(fn ($u) => ['id' => $u->id, 'name' => $u->name]);
+**How to fix:** Transform data before passing to Inertia::render(): use API Resources (ModelResource::collection()), ->only() to select specific attributes, or custom arrays. The authenticated user should be narrowed, e.g. $request->user()->only('id', 'name', 'email'). Example: $users = User::all()->map(fn ($u) => ['id' => $u->id, 'name' => $u->name]);
 
 **Can false-positive when:**
 
 - Model's $hidden/$visible protects sensitive fields (this check cannot verify that).
+- The whole authenticated user model is intentionally shared with a public component that renders no sensitive fields.
 - Collection is already transformed via API Resources (check cannot detect resource usage).
 - Data is only used in non-rendered components or for client-side logic that does not display it.
 - The model genuinely has no sensitive attributes (e.g. a Category lookup table).

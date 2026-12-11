@@ -86,6 +86,61 @@ it('flags Inertia::render in any controller', function () {
     (new Filesystem)->deleteDirectory($tmp);
 });
 
+it('flags whole authenticated user models passed to Inertia::render', function () {
+    $tmp = sys_get_temp_dir().'/lss-inertia-render-'.bin2hex(random_bytes(4));
+    (new Filesystem)->makeDirectory($tmp.'/app/Http/Controllers', 0755, true);
+    file_put_contents($tmp.'/app/Http/Controllers/HomeController.php', '<?php
+        namespace App\Http\Controllers;
+        use Illuminate\Support\Facades\Auth;
+        use Inertia\Inertia;
+        class HomeController extends Controller {
+            public function index(Request $request) {
+                return Inertia::render("Home", [
+                    "user" => $request->user(),
+                    "admin" => Auth::user(),
+                    "account" => $request->user()->only("id", "name"),
+                ]);
+            }
+        }
+    ');
+    file_put_contents($tmp.'/composer.json', json_encode([
+        'require' => [
+            'php' => '^8.2',
+            'laravel/framework' => '^11.0',
+            'inertiajs/inertia-laravel' => '^1.0',
+        ],
+    ]));
+    file_put_contents($tmp.'/package.json', json_encode([
+        'dependencies' => ['@inertiajs/vue3' => '^1.0', 'vue' => '^3.4.0'],
+    ]));
+
+    $context = $this->fixtureContext('secure', ['base' => $tmp]);
+    $context = new ScanContext(
+        basePath: $tmp,
+        publicPath: $tmp.'/public',
+        environment: 'production',
+        config: $context->config,
+        router: $context->router,
+        productionEnvironments: ['production'],
+        codePaths: [$tmp.'/app'],
+        modelPaths: [$tmp.'/app'],
+        frontendPaths: [],
+        excludePaths: [],
+        parser: $context->parser,
+        classes: $context->classes,
+        stackDetector: new StackDetector($tmp),
+    );
+
+    $findings = $this->runCheck(new InertiaRenderCheck, $context);
+    $keys = findingKeys($findings);
+
+    expect($keys)->toContain('app/Http/Controllers/HomeController.php:render:user:user:1')
+        ->and($keys)->toContain('app/Http/Controllers/HomeController.php:render:user:admin:2')
+        ->and($findings)->toHaveCount(2);
+
+    (new Filesystem)->deleteDirectory($tmp);
+});
+
 it('does not flag request, session or collect() data as whole models', function () {
     $tmp = sys_get_temp_dir().'/lss-inertia-render-'.bin2hex(random_bytes(4));
     (new Filesystem)->makeDirectory($tmp.'/app/Http/Controllers', 0755, true);
@@ -98,7 +153,7 @@ it('does not flag request, session or collect() data as whole models', function 
                     "status" => $request->session()->get("status"),
                     "flash" => $request->session()->all(),
                     "filters" => collect(["active", "archived"]),
-                    "user" => $request->user(),
+                    "userId" => $request->user()->id,
                 ]);
             }
         }

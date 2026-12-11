@@ -413,6 +413,22 @@ composer analyse   # PHPStan level 8
 composer docs      # regenerate docs/checks.md
 ```
 
+### Releasing
+
+Move the `Unreleased` entries in [CHANGELOG.md](CHANGELOG.md) under a dated version heading, merge to `main`, then
+push a matching tag:
+
+```bash
+git tag v2.1.0
+git push origin v2.1.0
+```
+
+The `release` workflow runs Pint, PHPStan and the test suite against the tagged commit, creates a GitHub Release
+using that version's changelog section, and asks Packagist to refresh the package. Packagist also polls tags on its
+own, so the last step is best effort; it needs the repository secrets `PACKAGIST_USERNAME` and
+`PACKAGIST_API_TOKEN` (the token is the one from your Packagist profile, not your password). Without them the step
+is skipped and the release still succeeds.
+
 ## Security
 
 Please report vulnerabilities privately. See [SECURITY.md](SECURITY.md).

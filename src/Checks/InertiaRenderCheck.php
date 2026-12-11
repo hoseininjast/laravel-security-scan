@@ -36,14 +36,16 @@ final class InertiaRenderCheck extends AbstractCheck
     public function description(): string
     {
         return 'Passing entire Eloquent models or ->get() collections directly to Inertia::render() exposes all '
-            .'model attributes to the front-end as JSON. This can leak sensitive data like password hashes, '
-            .'remember tokens, internal flags, or pivots. This check flags such patterns for review.';
+            .'model attributes to the front-end as JSON. This also applies to the whole authenticated user model '
+            .'($request->user(), auth()->user()), which carries the password hash and remember token. '
+            .'This check flags such patterns for review.';
     }
 
     public function remediation(): string
     {
         return 'Transform data before passing to Inertia::render(): use API Resources (ModelResource::collection()), '
-            .'->only() to select specific attributes, or custom arrays. Example: '
+            .'->only() to select specific attributes, or custom arrays. The authenticated user should be narrowed, '
+            .'e.g. $request->user()->only(\'id\', \'name\', \'email\'). Example: '
             ."\$users = User::all()->map(fn (\$u) => ['id' => \$u->id, 'name' => \$u->name]);";
     }
 
@@ -56,6 +58,7 @@ final class InertiaRenderCheck extends AbstractCheck
     {
         return [
             'Model\'s $hidden/$visible protects sensitive fields (this check cannot verify that).',
+            'The whole authenticated user model is intentionally shared with a public component that renders no sensitive fields.',
             'Collection is already transformed via API Resources (check cannot detect resource usage).',
             'Data is only used in non-rendered components or for client-side logic that does not display it.',
             'The model genuinely has no sensitive attributes (e.g. a Category lookup table).',
@@ -145,6 +148,21 @@ final class InertiaRenderCheck extends AbstractCheck
                     "Inertia::render() receives a whole Eloquent model/collection for prop '{$key}'. "
                     .'All attributes (including sensitive ones) will be serialized to the front-end. '
                     .'Use API Resources or ->only() to select specific fields.',
+                    key: $fpKey,
+                    file: $file,
+                    line: $value->getStartLine(),
+                    kind: FindingKind::Review,
+                );
+            }
+            // Check for the whole authenticated user model without ->only()
+            if (EloquentData::isWholeUserModel($value)) {
+                $perFileCount++;
+                $fpKey = $file.':render:user:'.$key.':'.$perFileCount;
+
+                yield $this->finding(
+                    "Inertia::render() passes the whole authenticated user model for prop '{$key}'. "
+                    .'All user attributes (including the password hash and remember token) will be serialized. '
+                    ."Narrow it with ->only('id', 'name', 'email') or an API Resource.",
                     key: $fpKey,
                     file: $file,
                     line: $value->getStartLine(),
