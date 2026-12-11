@@ -30,6 +30,13 @@ Every check has a stable ID. Severity is the default; some checks lower it for s
 | [LSS100](#lss100) | Weak password hashing settings | medium | yes |
 | [LSS101](#lss101) | Sanctum stateful domains or token expiry too permissive | medium | no |
 | [LSS110](#lss110) | Vulnerable or abandoned dependency (composer audit) | high | no |
+| [LSS120](#lss120) | Front-end exposed env vars with secret-like names | high | no |
+| [LSS121](#lss121) | Source maps exposed in production | medium | yes |
+| [LSS122](#lss122) | Vite dev server URL (public/hot) exposed in production | high | yes |
+| [LSS123](#lss123) | Inertia sharing entire models or config/env | medium | no |
+| [LSS124](#lss124) | Inertia::render() receiving whole models or collections | medium | no |
+| [LSS125](#lss125) | Ziggy exposing all routes including admin/internal | medium | no |
+| [LSS126](#lss126) | XSS sinks with dynamic data in front-end templates | medium | no |
 
 ## LSS001
 
@@ -371,3 +378,123 @@ Every check has a stable ID. Severity is the default; some checks lower it for s
 - The package is only a dev dependency that is not installed in production (composer install --no-dev).
 
 **Docs:** <https://getcomposer.org/doc/03-cli.md#audit>
+
+## LSS120
+
+**Front-end exposed env vars with secret-like names** · default severity: high
+
+**Why it matters:** Variables prefixed with VITE_ or MIX_ are embedded into the public JavaScript bundle at build time. If their names suggest they hold secrets (SECRET, PRIVATE, PASSWORD, DB_, AWS_SECRET, STRIPE_SECRET, TOKEN, KEY, etc.), those secrets become visible to anyone who loads your front-end assets. This check reports variable names only, never values.
+
+**How to fix:** Move real secrets to non-prefixed variables (e.g. STRIPE_SECRET_KEY instead of VITE_STRIPE_SECRET_KEY) and access them only from server-side code (controllers, jobs, commands). Use VITE_* only for truly public configuration like API URLs, feature flags, or public keys meant for the browser.
+
+**Can false-positive when:**
+
+- Variable name matches pattern but value is not secret (e.g. VITE_APP_NAME, VITE_PUBLIC_KEY).
+- Variable is public by design and skipped (e.g. VITE_PUSHER_APP_KEY, VITE_STRIPE_PUBLISHABLE_KEY).
+- User intentionally exposes a public key (e.g. VITE_STRIPE_PUBLISHABLE_KEY).
+- .env.example has a placeholder but real .env uses a different (non-prefixed) name.
+- The variable is used only in server-side code despite the prefix (unusual but possible).
+
+**Docs:** <https://vitejs.dev/guide/env-and-mode.html#env-files>
+
+## LSS121
+
+**Source maps exposed in production** · default severity: medium · production only
+
+**Why it matters:** Source maps (.map files) allow anyone to reconstruct your original TypeScript, Vue, or React source code from the minified production bundle. This reveals internal logic, API endpoints, variable names, and comments that can aid attackers. They should never be deployed to production.
+
+**How to fix:** Configure your build tool (Vite, Mix, Webpack) to not emit source maps in production. For Vite: set build.sourcemap: false in vite.config.js for production mode. For Laravel Mix: ensure mix.sourceMaps() is not called, or only enable it for development. If source maps are needed for error tracking (Sentry, etc.), upload them directly to the service instead of serving them publicly.
+
+**Can false-positive when:**
+
+- Intentionally published source maps for debugging (rare; not recommended).
+- Build output directory symlinked elsewhere; the .map files exist but are not served by the web server.
+- Source maps in a non-production environment that this scan ran against with APP_ENV=production.
+
+**Docs:** <https://vitejs.dev/config/build-options.html#build-sourcemap>
+
+## LSS122
+
+**Vite dev server URL (public/hot) exposed in production** · default severity: high · production only
+
+**Why it matters:** The public/hot file is created by Vite's development server and contains the dev server URL (e.g. http://localhost:5173). When present in production, Laravel's Vite plugin will attempt to load assets from the dev server instead of the built files, causing broken assets and leaking internal development URLs. It also indicates the production build step was not run or was incomplete.
+
+**How to fix:** Ensure you run `npm run build` (or `vite build`) during deployment to generate production assets. The public/hot file should never be committed to version control. Add it to .gitignore. If using Laravel Forge or similar, verify the build step runs in your deployment script.
+
+**Can false-positive when:**
+
+- File committed by accident but Vite not used in production (assets served from public/build).
+- public/hot is a symlink to a dev-only location that 404s in production.
+- The scan ran against a non-production environment with APP_ENV=production set.
+
+**Docs:** <https://laravel.com/docs/vite#running-vite>
+
+## LSS123
+
+**Inertia sharing entire models or config/env** · default severity: medium
+
+**Why it matters:** Inertia's share() method passes data directly to the front-end as JSON. Sharing entire Eloquent models (e.g. $request->user() without ->only()) exposes all model attributes including sensitive ones (password hashes, tokens, internal flags). Similarly, sharing config() or env() can leak secrets. This is a static heuristic: it flags suspicious patterns for human review.
+
+**How to fix:** In HandleInertiaRequests::share(), use ->only() to select specific attributes: $request->user()->only('id', 'name', 'email'). Avoid sharing config() or env() directly; extract only the non-sensitive values you need. In controllers, transform models via API Resources or ->only() before passing to Inertia::render().
+
+**Can false-positive when:**
+
+- Model has no sensitive attributes (e.g. a simple lookup table).
+- config()/env() only returns non-secret values (e.g. config("app.name"), env("APP_ENV")).
+- Shared data is used only in components that do not render it (unlikely but possible).
+- The model uses $hidden/$visible to protect sensitive fields (this check cannot verify that).
+
+**Docs:** <https://inertiajs.com/shared-data>
+
+## LSS124
+
+**Inertia::render() receiving whole models or collections** · default severity: medium
+
+**Why it matters:** Passing entire Eloquent models or ->get() collections directly to Inertia::render() exposes all model attributes to the front-end as JSON. This can leak sensitive data like password hashes, remember tokens, internal flags, or pivots. This check flags such patterns for review.
+
+**How to fix:** Transform data before passing to Inertia::render(): use API Resources (ModelResource::collection()), ->only() to select specific attributes, or custom arrays. Example: $users = User::all()->map(fn ($u) => ['id' => $u->id, 'name' => $u->name]);
+
+**Can false-positive when:**
+
+- Model's $hidden/$visible protects sensitive fields (this check cannot verify that).
+- Collection is already transformed via API Resources (check cannot detect resource usage).
+- Data is only used in non-rendered components or for client-side logic that does not display it.
+- The model genuinely has no sensitive attributes (e.g. a Category lookup table).
+
+**Docs:** <https://inertiajs.com/responses>
+
+## LSS125
+
+**Ziggy exposing all routes including admin/internal** · default severity: medium
+
+**Why it matters:** Ziggy exposes Laravel routes to JavaScript. By default, it exports ALL routes including admin, internal, and debug routes. This reveals your application's URL structure, parameter names, and potentially sensitive endpoints to anyone who loads the front-end. Use "only", "except", or "groups" to limit exposed routes.
+
+**How to fix:** In config/ziggy.php (or ZiggyServiceProvider), configure the routes to expose: 'only' => ['frontend.*', 'api.public.*'], 'except' => ['admin.*', 'telescope.*', 'horizon.*', '_ignition/*'], or 'groups' => ['web', 'api'] (excluding 'admin' group). Alternatively, publish the Ziggy config and set the routes explicitly.
+
+**Can false-positive when:**
+
+- All routes are intentionally public (no admin/internal areas).
+- Admin routes are behind auth middleware; exposure of route names/params is acceptable.
+- The "except" pattern in config is not recognised by this static check (e.g. regex patterns).
+- Ziggy is only used in a context where route exposure is not a concern.
+
+**Docs:** <https://github.com/tightenco/ziggy#configuration>
+
+## LSS126
+
+**XSS sinks with dynamic data in front-end templates** · default severity: medium
+
+**Why it matters:** Certain front-end patterns render raw HTML without escaping, creating XSS risk if the data is user-controllable. This check flags: v-html in Vue (.vue files), dangerouslySetInnerHTML in React (.jsx/.tsx), and {!! $var !!} in Blade templates. It skips known-safe helpers and literals. Findings are marked "review" because static analysis cannot confirm the data source is tainted.
+
+**How to fix:** Vue: avoid v-html; use v-text or interpolation ({{ }}) which escape. If HTML is required, sanitize server-side (e.g. HTMLPurifier) or client-side (DOMPurify). React: avoid dangerouslySetInnerHTML; use safe alternatives. If required, sanitize with DOMPurify. Blade: use {{ }} (escapes by default) instead of {!! !!}. If raw HTML is needed, sanitize first.
+
+**Can false-positive when:**
+
+- Content is sanitized server-side (e.g. HTMLPurifier) before being passed to the template.
+- Variable comes from trusted admin-only CMS, not user input.
+- v-html/dangerouslySetInnerHTML used with a constant/literal string.
+- Blade {!! !!} wraps a known-safe helper like e(), __(), or a trusted component.
+- Value is server-generated markup, such as the qrCodeSvg prop from Fortify's two-factor setup.
+- The data flows through a sanitization utility that this static check cannot trace.
+
+**Docs:** <https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html>

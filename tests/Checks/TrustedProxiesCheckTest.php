@@ -20,8 +20,19 @@ it('accepts an explicit list of proxies', function () {
 it('flags the Laravel 10 TrustProxies middleware with $proxies = "*"', function () {
     $context = $this->fixtureContext('insecure');
     $withoutBootstrap = new ScanContext(
-        $context->basePath.'/app', $context->publicPath, 'production', $context->config, $context->router,
-        ['production'], [], [], $context->parser, $context->classes,
+        basePath: $context->basePath.'/app',
+        publicPath: $context->publicPath,
+        environment: 'production',
+        config: $context->config,
+        router: $context->router,
+        productionEnvironments: ['production'],
+        codePaths: [],
+        modelPaths: [],
+        frontendPaths: [],
+        excludePaths: [],
+        parser: $context->parser,
+        classes: $context->classes,
+        stackDetector: $context->stackDetector,
     );
 
     $findings = $this->runCheck(new TrustedProxiesCheck, $withoutBootstrap);

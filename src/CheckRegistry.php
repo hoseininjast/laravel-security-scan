@@ -37,6 +37,14 @@ final class CheckRegistry
             Checks\PasswordHashingCheck::class,
             Checks\SanctumCheck::class,
             Checks\ComposerAuditCheck::class,
+            // Front-end checks (v2.1)
+            Checks\ViteEnvSecretsCheck::class,
+            Checks\SourceMapsCheck::class,
+            Checks\ViteHotFileCheck::class,
+            Checks\InertiaShareCheck::class,
+            Checks\InertiaRenderCheck::class,
+            Checks\ZiggyRoutesCheck::class,
+            Checks\FrontendXssSinksCheck::class,
         ];
     }
 }

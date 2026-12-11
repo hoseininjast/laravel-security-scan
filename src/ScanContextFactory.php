@@ -8,6 +8,7 @@ use Hoseininjast\SecurityScan\Support\ClassLocator;
 use Hoseininjast\SecurityScan\Support\CodeParser;
 use Hoseininjast\SecurityScan\Support\ComposerAuditRunner;
 use Hoseininjast\SecurityScan\Support\ProcessComposerAuditRunner;
+use Hoseininjast\SecurityScan\Support\StackDetector;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Routing\Router;
 
@@ -44,8 +45,11 @@ final class ScanContextFactory
             productionEnvironments: array_values(array_map('strval', (array) $config->get('security-scan.production_environments', ['production']))),
             codePaths: $absolute((array) $config->get('security-scan.code_paths', ['app', 'routes'])),
             modelPaths: $absolute((array) $config->get('security-scan.model_paths', ['app'])),
+            frontendPaths: $absolute((array) $config->get('security-scan.frontend_paths', ['resources/js', 'resources/views'])),
+            excludePaths: $absolute((array) $config->get('security-scan.exclude_paths', [])),
             parser: new CodeParser,
             classes: $this->app->bound(ClassLocator::class) ? $this->app->make(ClassLocator::class) : new ClassLocator,
+            stackDetector: new StackDetector($base),
             composerAudit: $runner,
             loadedProviders: array_keys($this->app->getLoadedProviders()),
         );

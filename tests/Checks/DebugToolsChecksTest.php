@@ -47,8 +47,21 @@ describe('LSS050 Telescope', function () {
         // A base path without an app provider: the locator finds no TelescopeServiceProvider.
         $context = $this->fixtureContext('secure', ['providers' => [TELESCOPE]]);
         $context = new ScanContext(
-            $context->basePath, $context->publicPath, 'production', $context->config, $context->router,
-            ['production'], [], [], $context->parser, new ClassLocator, null, [TELESCOPE],
+            basePath: $context->basePath,
+            publicPath: $context->publicPath,
+            environment: 'production',
+            config: $context->config,
+            router: $context->router,
+            productionEnvironments: ['production'],
+            codePaths: [],
+            modelPaths: [],
+            frontendPaths: [],
+            excludePaths: [],
+            parser: $context->parser,
+            classes: new ClassLocator,
+            stackDetector: $context->stackDetector,
+            composerAudit: null,
+            loadedProviders: [TELESCOPE],
         );
 
         $findings = $this->runCheck(new TelescopeCheck, $context);

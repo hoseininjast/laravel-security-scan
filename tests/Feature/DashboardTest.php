@@ -188,7 +188,21 @@ describe('LSS054 the dashboard itself', function () {
             class AppServiceProvider { public function boot() { Gate::define("viewSecurityScan", fn ($user) => $user !== null); } }');
 
         $context = $this->fixtureContext('secure');
-        $context = new ScanContext($tmp, $tmp.'/public', 'production', $context->config, $context->router, ['production'], [], [], $context->parser, $context->classes);
+        $context = new ScanContext(
+            basePath: $tmp,
+            publicPath: $tmp.'/public',
+            environment: 'production',
+            config: $context->config,
+            router: $context->router,
+            productionEnvironments: ['production'],
+            codePaths: [],
+            modelPaths: [],
+            frontendPaths: [],
+            excludePaths: [],
+            parser: $context->parser,
+            classes: $context->classes,
+            stackDetector: $context->stackDetector,
+        );
 
         $findings = $this->runCheck(new SecurityScanDashboardCheck, $context);
 

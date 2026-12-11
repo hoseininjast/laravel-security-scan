@@ -66,6 +66,7 @@ GROUPS = {
   ('Code', [('LSS060','$guarded = [] / unguard()','medium'),('LSS061','No $fillable/$guarded','low'),('LSS070','Raw SQL interpolation','medium')]),
   ('Routes', [('LSS080','Auth routes w/o throttle','medium'),('LSS090','phpinfo & test routes','high')]),
   ('Crypto & deps', [('LSS100','Weak password hashing','medium'),('LSS101','Sanctum domains & expiry','medium'),('LSS110','composer audit','high')]),
+  ('Front-end', [('LSS120','VITE_/MIX_* env vars with secret-like names','high'),('LSS121','Source maps in production','medium'),('LSS122','Vite dev server URL (public/hot) in production','high'),('LSS123','Inertia sharing entire models or config/env','medium'),('LSS124','Inertia::render() receiving whole models/collections','medium'),('LSS125','Ziggy exposing all routes including admin','medium'),('LSS126','XSS sinks (v-html, dangerouslySetInnerHTML, {!! !!})','medium')]),
  ],
  'fa': [
   ('برنامه', [('LSS001','APP_DEBUG در production','high'),('LSS002','APP_KEY خالی یا ضعیف','high'),('LSS003','APP_ENV نادرست','medium')]),
@@ -76,12 +77,13 @@ GROUPS = {
   ('کد', [('LSS060','<bdi dir="ltr">$guarded = []</bdi> و <bdi dir="ltr">unguard()</bdi>','medium'),('LSS061','بدون <bdi dir="ltr">$fillable</bdi> و <bdi dir="ltr">$guarded</bdi>','low'),('LSS070','درون‌یابی در SQL خام','medium')]),
   ('مسیرها', [('LSS080','مسیر ورود بدون throttle','medium'),('LSS090','phpinfo و مسیرهای تست','high')]),
   ('رمزنگاری و وابستگی', [('LSS100','هش ضعیف رمز عبور','medium'),('LSS101','دامنه‌ها و انقضای Sanctum','medium'),('LSS110','composer audit','high')]),
+  ('فرانت‌اند', [('LSS120','متغیرهای VITE_/MIX_* با نام حساس','high'),('LSS121','Source map در production','medium'),('LSS122','URL سرور dev Vite (public/hot) در production','high'),('LSS123','Inertia اشتراک‌گذاری کل مدل یا config/env','medium'),('LSS124','Inertia::render() دریافت مدل/collection کامل','medium'),('LSS125','Ziggy expose تمام مسیرها شامل admin','medium'),('LSS126','Sinkهای XSS (v-html، dangerouslySetInnerHTML، {!! !!})','medium')]),
  ],
 }
 SEV = {'en': {'high':'HIGH','medium':'MEDIUM','low':'LOW'}, 'fa': {'high':'بالا','medium':'متوسط','low':'کم'}}
 CHECK_TEXT = {
- 'en': ('23 checks, each with a fix and a docs link', 'Every check also documents how it can false-positive. Heuristics are labelled “review”.', 'review'),
- 'fa': ('۲۳ بررسی، هر کدام با راه‌حل و لینک مستندات', 'هر بررسی توضیح می‌دهد کجا ممکن است اشتباه هشدار بدهد. موارد حدسی با برچسب «بازبینی» مشخص می‌شوند.', 'بازبینی'),
+ 'en': ('30 checks, each with a fix and a docs link', 'Every check also documents how it can false-positive. Heuristics are labelled “review”.', 'review'),
+ 'fa': ('۳۰ بررسی، هر کدام با راه‌حل و لینک مستندات', 'هر بررسی توضیح می‌دهد کجا ممکن است اشتباه هشدار بدهد. موارد حدسی با برچسب «بازبینی» مشخص می‌شوند.', 'بازبینی'),
 }
 
 def checks(lang):

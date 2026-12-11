@@ -258,6 +258,13 @@ Gate::define('viewSecurityScan', function ($user) {
 | [LSS100](docs/checks.md#lss100) | تنظیمات ضعیف bcrypt یا Argon2 | 🟠 متوسط | ✓ |
 | [LSS101](docs/checks.md#lss101) | دامنه‌های stateful با `*` در Sanctum و توکن‌های بدون انقضا | 🟠 متوسط | |
 | [LSS110](docs/checks.md#lss110) | هشدارهای `composer audit` و پکیج‌های رهاشده | 🔴 بالا | |
+| [LSS120](docs/checks.md#lss120) | متغیرهای env با پیشوند فرانت‌اند (`VITE_`/`MIX_`) و نام حساس | 🔴 بالا | |
+| [LSS121](docs/checks.md#lss121) | Source map در production در دسترس است · *بازبینی* | 🟠 متوسط | ✓ |
+| [LSS122](docs/checks.md#lss122) | آدرس dev server وایت (`public/hot`) در production · *بازبینی* | 🔴 بالا | ✓ |
+| [LSS123](docs/checks.md#lss123) | به اشتراک‌گذاری مدل‌ها، collectionها، config یا env کامل با Inertia · *بازبینی* | 🟠 متوسط | |
+| [LSS124](docs/checks.md#lss124) | دریافت مدل یا collection کامل توسط `Inertia::render()` · *بازبینی* | 🟠 متوسط | |
+| [LSS125](docs/checks.md#lss125) | نمایش همه‌ی مسیرها (شامل admin و داخلی) توسط Ziggy · *بازبینی* | 🟠 متوسط | |
+| [LSS126](docs/checks.md#lss126) | XSS sinkها (`v-html`، `dangerouslySetInnerHTML`، `{!! !!}`) با داده‌ی پویا · *بازبینی* | 🟠 متوسط | |
 
 [مرجع کامل بررسی‌ها](docs/checks.md) (به انگلیسی) خطر هر مورد، راه‌حل و **همه‌ی حالت‌هایی که ممکن است بررسی اشتباه کند**
 را توضیح می‌دهد.
@@ -381,6 +388,7 @@ $query->orderByRaw("{$column} {$direction}");
 | `production_environments` | `['production', 'prod']` | مقادیری از `APP_ENV` که بررسی‌های مخصوص production را فعال می‌کنند. |
 | `code_paths` | `['app', 'routes']` | پوشه‌هایی که برای SQL خام و `Model::unguard()` بررسی می‌شوند. |
 | `model_paths` | `['app']` | پوشه‌هایی که برای پیدا کردن مدل‌های Eloquent بررسی می‌شوند. |
+| `frontend_paths` | `['resources/js', 'resources/views']` | پوشه‌هایی که برای XSS sinkهای Vue/JSX/Blade بررسی می‌شوند. تشخیص stack (Inertia، Ziggy، Livewire، Vite) خودکار است. |
 | `baseline` | `security-scan-baseline.json` | مسیر پیش‌فرض baseline برای `--baseline`. |
 | `disabled` | `[]` | شناسه‌ی بررسی‌هایی که باید رد شوند، مثلاً `['LSS061']`. |
 | `checks` | `[]` | کلاس‌های بررسی خودتان که `Hoseininjast\SecurityScan\Contracts\Check` را پیاده می‌کنند. |

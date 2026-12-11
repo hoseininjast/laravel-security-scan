@@ -12,6 +12,7 @@ use Hoseininjast\SecurityScan\Support\Ast;
 use Hoseininjast\SecurityScan\Support\ClassLocator;
 use Hoseininjast\SecurityScan\Support\CodeParser;
 use Hoseininjast\SecurityScan\Support\ComposerAuditRunner;
+use Hoseininjast\SecurityScan\Support\StackDetector;
 use Illuminate\Http\Middleware\TrustProxies;
 use Orchestra\Testbench\TestCase as Orchestra;
 
@@ -72,8 +73,11 @@ abstract class TestCase extends Orchestra
             productionEnvironments: ['production'],
             codePaths: [$base.'/app', $base.'/routes'],
             modelPaths: [$base.'/app'],
+            frontendPaths: [$base.'/resources/js', $base.'/resources/views'],
+            excludePaths: [],
             parser: $parser,
             classes: $classes,
+            stackDetector: new StackDetector($base),
             composerAudit: $options['audit'] ?? null,
             loadedProviders: $options['providers'] ?? [],
         );
