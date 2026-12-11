@@ -16,7 +16,8 @@ it('flags Inertia::share with whole models/collections', function () {
     $keys = findingKeys($findings);
 
     expect($keys)->toContain('app/Providers/AppServiceProvider.php:share:model:posts')
-        ->and($keys)->toContain('app/Providers/AppServiceProvider.php:share:model:users');
+        ->and($keys)->toContain('app/Providers/AppServiceProvider.php:share:model:users')
+        ->and($keys)->toContain('app/Providers/AppServiceProvider.php:share:user:currentUser');
 
     foreach ($findings as $finding) {
         expect($finding->severity)->toBe(Severity::Medium)

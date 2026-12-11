@@ -144,10 +144,10 @@ final class InertiaShareCheck extends AbstractCheck
             $value = $item->value;
             $key = $item->key instanceof Node\Scalar\String_ ? $item->key->value : 'unknown';
 
-            // Check for $request->user() without ->only()
-            if ($this->isRawUserCall($value)) {
+            // Check for the whole authenticated user model without ->only()
+            if (EloquentData::isWholeUserModel($value)) {
                 yield $this->finding(
-                    "share() returns \$request->user() for key '{$key}' without ->only(). "
+                    "share() returns the whole authenticated user model for key '{$key}' without ->only(). "
                     .'This exposes the entire User model (including password hash, tokens) to the front-end.',
                     key: $file.':share:user:'.$key,
                     file: $file,
@@ -233,10 +233,10 @@ final class InertiaShareCheck extends AbstractCheck
     /** @return iterable<Finding> */
     private function checkShareValue(Node\Expr $value, string $key, string $file): iterable
     {
-        // Check for $request->user() without ->only()
-        if ($this->isRawUserCall($value)) {
+        // Check for the whole authenticated user model without ->only()
+        if (EloquentData::isWholeUserModel($value)) {
             yield $this->finding(
-                "Inertia::share() returns \$request->user() for key '{$key}' without ->only(). "
+                "Inertia::share() returns the whole authenticated user model for key '{$key}' without ->only(). "
                 .'This exposes the entire User model (including password hash, tokens) to the front-end.',
                 key: $file.':share:user:'.$key,
                 file: $file,
@@ -287,37 +287,6 @@ final class InertiaShareCheck extends AbstractCheck
         }
 
         return null;
-    }
-
-    private function isRawUserCall(Node\Expr $expr): bool
-    {
-        // $request->user() or request()->user()
-        if (! $expr instanceof Node\Expr\MethodCall) {
-            return false;
-        }
-
-        if (! ($expr->name instanceof Node\Identifier && strtolower($expr->name->toString()) === 'user')) {
-            return false;
-        }
-
-        // Check if it has ->only() or ->except() chained
-        $parent = $expr;
-        for ($i = 0; $i < 5; $i++) {
-            if ($parent instanceof Node\Expr\MethodCall
-                && $parent->name instanceof Node\Identifier
-                && in_array(strtolower($parent->name->toString()), ['only', 'except'], true)) {
-                return false; // Has ->only() or ->except()
-            }
-            if (! $parent instanceof Node\Expr\MethodCall) {
-                break;
-            }
-            $parent = $parent->var;
-        }
-
-        $target = $expr->var;
-
-        return ($target instanceof Node\Expr\Variable && is_string($target->name) && str_contains(strtolower($target->name), 'request'))
-            || ($target instanceof Node\Expr\FuncCall && $target->name instanceof Node\Name && strtolower($target->name->toString()) === 'request');
     }
 
     private function isConfigOrEnvCall(Node\Expr $expr): bool

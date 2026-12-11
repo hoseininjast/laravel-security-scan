@@ -253,10 +253,11 @@ return [
     ],
     'LSS124' => [
         'title' => 'Inertia::render() مدل یا collection کامل می‌گیرد',
-        'description' => 'پاس دادن کل مدل Eloquent یا collectionهای ->get() مستقیماً به Inertia::render() تمام attributeهای مدل را به عنوان JSON در اختیار فرانت‌اند قرار می‌دهد. این می‌تواند داده‌های حساس مثل هش رمز، remember_token، flagهای داخلی، یا pivotها را لو بدهد. این بررسی چنین الگوهای را برای بازبینی علامت می‌زند.',
-        'remediation' => 'داده‌ها را قبل از پاس دادن به Inertia::render() transform کنید: از API Resources استفاده کنید (ModelResource::collection())، یا ->only() برای انتخاب attributeهای خاص، یا آرایه‌های سفارشی. مثال: $users = User::all()->map(fn ($u) => [\'id\' => $u->id, \'name\' => $u->name]);',
+        'description' => 'پاس دادن کل مدل Eloquent یا collectionهای ->get() مستقیماً به Inertia::render() تمام attributeهای مدل را به عنوان JSON در اختیار فرانت‌اند قرار می‌دهد. این شامل کل مدل کاربر احراز هویت‌شده هم می‌شود ($request->user()، auth()->user()) که هش رمز و remember token را حمل می‌کند. این بررسی چنین الگوهایی را برای بازبینی علامت می‌زند.',
+        'remediation' => 'داده‌ها را قبل از پاس دادن به Inertia::render() transform کنید: از API Resources استفاده کنید (ModelResource::collection())، یا ->only() برای انتخاب attributeهای خاص، یا آرایه‌های سفارشی. مدل کاربر را محدود کنید، مثلاً $request->user()->only(\'id\', \'name\', \'email\'). مثال: $users = User::all()->map(fn ($u) => [\'id\' => $u->id, \'name\' => $u->name]);',
         'false_positives' => [
             '$hidden/$visible مدل فیلدهای حساس را محافظت می‌کند (این بررسی نمی‌تواند تایید کند).',
+            'کل مدل کاربر عمداً با کامپوننتی share می‌شود که هیچ فیلد حساسی را render نمی‌کند.',
             'Collection قبلاً از طریق API Resources transform شده (بررسی نمی‌تواند استفاده از resource را تشخیص دهد).',
             'داده فقط در کامپوننت‌های غير-render شده یا برای منطق client-side که نمایش نمی‌دهد استفاده می‌شود.',
             'مدل واقعاً هیچ attribute حساسی ندارد (مثلاً یک lookup table مثل Category).',

@@ -90,6 +90,53 @@ final class EloquentData
         return false;
     }
 
+    /**
+     * $request->user(), request()->user(), auth()->user() and Auth::user() return the whole
+     * authenticated User model. ->only()/->except() narrowed values are a different outer
+     * method call and are not matched; closures are unwrapped because Inertia resolves them.
+     */
+    public static function isWholeUserModel(Node\Expr $expr): bool
+    {
+        if ($expr instanceof Node\Expr\ArrowFunction) {
+            return self::isWholeUserModel($expr->expr);
+        }
+
+        if ($expr instanceof Node\Expr\Closure) {
+            foreach ($expr->stmts as $stmt) {
+                if ($stmt instanceof Node\Stmt\Return_ && $stmt->expr !== null) {
+                    return self::isWholeUserModel($stmt->expr);
+                }
+            }
+
+            return false;
+        }
+
+        if ($expr instanceof Node\Expr\MethodCall) {
+            if (self::methodName($expr) !== 'user') {
+                return false;
+            }
+
+            $receiver = $expr->var;
+
+            if ($receiver instanceof Node\Expr\Variable && is_string($receiver->name)) {
+                return str_contains(strtolower($receiver->name), 'request');
+            }
+
+            return $receiver instanceof Node\Expr\FuncCall
+                && $receiver->name instanceof Node\Name
+                && in_array(strtolower($receiver->name->toString()), ['request', 'auth'], true);
+        }
+
+        if ($expr instanceof Node\Expr\StaticCall) {
+            return $expr->name instanceof Node\Identifier
+                && strtolower($expr->name->toString()) === 'user'
+                && $expr->class instanceof Node\Name
+                && self::classBasename($expr->class) === 'auth';
+        }
+
+        return false;
+    }
+
     /** Whether a ->get()/->all()/->pluck() receiver is an Eloquent query or model chain. */
     private static function receiverFetchesModels(Node\Expr $receiver): bool
     {
@@ -147,11 +194,15 @@ final class EloquentData
             return false;
         }
 
+        return ! in_array(self::classBasename($class), self::NON_MODEL_STATIC_CLASSES, true);
+    }
+
+    private static function classBasename(Node\Name $class): string
+    {
         $name = strtolower($class->toString());
         $position = strrpos($name, '\\');
-        $basename = $position === false ? $name : substr($name, $position + 1);
 
-        return ! in_array($basename, self::NON_MODEL_STATIC_CLASSES, true);
+        return $position === false ? $name : substr($name, $position + 1);
     }
 
     private static function methodName(Node\Expr\MethodCall|Node\Expr\StaticCall $call): string
