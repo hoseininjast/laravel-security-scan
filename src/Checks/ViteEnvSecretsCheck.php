@@ -36,6 +36,14 @@ final class ViteEnvSecretsCheck extends AbstractCheck
     /** Prefixes that indicate the variable is exposed to the front-end bundle. */
     private const FRONTEND_PREFIXES = ['VITE_', 'MIX_'];
 
+    /** Names that look secret-like but are public by design (stock Laravel templates). */
+    private const PUBLIC_FRONTEND_VARIABLES = [
+        '/^VITE_PUSHER_APP_KEY$/i', // Pusher's app key is public; Laravel 10 ships it in .env
+    ];
+
+    /** Publishable/public key suffixes are meant to be embedded in browser code. */
+    private const PUBLIC_KEY_SUFFIXES = ['_PUBLISHABLE_KEY', '_PUBLIC_KEY'];
+
     public function id(): string
     {
         return 'LSS120';
@@ -74,6 +82,7 @@ final class ViteEnvSecretsCheck extends AbstractCheck
     {
         return [
             'Variable name matches pattern but value is not secret (e.g. VITE_APP_NAME, VITE_PUBLIC_KEY).',
+            'Variable is public by design and skipped (e.g. VITE_PUSHER_APP_KEY, VITE_STRIPE_PUBLISHABLE_KEY).',
             'User intentionally exposes a public key (e.g. VITE_STRIPE_PUBLISHABLE_KEY).',
             '.env.example has a placeholder but real .env uses a different (non-prefixed) name.',
             'The variable is used only in server-side code despite the prefix (unusual but possible).',
@@ -119,6 +128,10 @@ final class ViteEnvSecretsCheck extends AbstractCheck
                     continue;
                 }
 
+                if ($this->isPublicByDesign($key)) {
+                    continue;
+                }
+
                 // Check if the key name looks like a secret
                 foreach (self::SECRET_PATTERNS as $pattern) {
                     if (preg_match($pattern, $key)) {
@@ -136,5 +149,24 @@ final class ViteEnvSecretsCheck extends AbstractCheck
                 }
             }
         }
+    }
+
+    private function isPublicByDesign(string $key): bool
+    {
+        foreach (self::PUBLIC_FRONTEND_VARIABLES as $pattern) {
+            if (preg_match($pattern, $key) === 1) {
+                return true;
+            }
+        }
+
+        $upper = strtoupper($key);
+
+        foreach (self::PUBLIC_KEY_SUFFIXES as $suffix) {
+            if (str_ends_with($upper, $suffix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

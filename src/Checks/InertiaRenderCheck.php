@@ -8,6 +8,7 @@ use Hoseininjast\SecurityScan\Finding;
 use Hoseininjast\SecurityScan\FindingKind;
 use Hoseininjast\SecurityScan\ScanContext;
 use Hoseininjast\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\Support\EloquentData;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
 
@@ -136,7 +137,7 @@ final class InertiaRenderCheck extends AbstractCheck
             $key = $item->key instanceof Node\Scalar\String_ ? $item->key->value : 'unknown';
 
             // Check for whole model/collection passed directly
-            if ($this->isWholeModelOrCollection($value)) {
+            if (EloquentData::isWholeModelOrCollection($value)) {
                 $perFileCount++;
                 $fpKey = $file.':render:'.$key.':'.$perFileCount;
 
@@ -150,75 +151,6 @@ final class InertiaRenderCheck extends AbstractCheck
                     kind: FindingKind::Review,
                 );
             }
-
-            // Check for raw query builder ->get() or ->all()
-            if ($this->isRawQueryBuilderGet($value)) {
-                $perFileCount++;
-                $fpKey = $file.':render:query:'.$perFileCount;
-
-                yield $this->finding(
-                    "Inertia::render() receives a raw query builder result (->get()/->all()) for prop '{$key}'. "
-                    .'This returns full models with all attributes. Transform via API Resources or select specific columns.',
-                    key: $fpKey,
-                    file: $file,
-                    line: $value->getStartLine(),
-                    kind: FindingKind::Review,
-                );
-            }
         }
-    }
-
-    private function isWholeModelOrCollection(Node\Expr $expr): bool
-    {
-        // Model::all(), Model::get(), Model::query()->get(), $model->relationship, collect([...])
-        if ($expr instanceof Node\Expr\MethodCall) {
-            $method = $expr->name instanceof Node\Identifier ? strtolower($expr->name->toString()) : '';
-            if (in_array($method, ['all', 'get', 'pluck', 'load'], true)) {
-                return true;
-            }
-        }
-
-        if ($expr instanceof Node\Expr\StaticCall) {
-            $method = $expr->name instanceof Node\Identifier ? strtolower($expr->name->toString()) : '';
-            if (in_array($method, ['all', 'get', 'query'], true)) {
-                return true;
-            }
-        }
-
-        // collect() helper
-        if ($expr instanceof Node\Expr\FuncCall && $expr->name instanceof Node\Name) {
-            if (strtolower($expr->name->toString()) === 'collect') {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private function isRawQueryBuilderGet(Node\Expr $expr): bool
-    {
-        if (! $expr instanceof Node\Expr\MethodCall) {
-            return false;
-        }
-
-        $method = $expr->name instanceof Node\Identifier ? strtolower($expr->name->toString()) : '';
-        if (! in_array($method, ['get', 'all'], true)) {
-            return false;
-        }
-
-        // Check if it's chained from ->query() or a model class
-        $var = $expr->var;
-        if ($var instanceof Node\Expr\MethodCall
-            && $var->name instanceof Node\Identifier
-            && strtolower($var->name->toString()) === 'query') {
-            return true;
-        }
-
-        if ($var instanceof Node\Expr\StaticCall
-            && $var->class instanceof Node\Name) {
-            return true;
-        }
-
-        return false;
     }
 }

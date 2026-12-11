@@ -59,6 +59,35 @@ it('accepts safe Blade files with only escaped output', function () {
     expect($bladeFindings)->toBeEmpty();
 });
 
+it('accepts Fortify-generated QR code markup', function () {
+    $tmp = sys_get_temp_dir().'/lss-xss-'.bin2hex(random_bytes(4));
+    (new Filesystem)->makeDirectory($tmp.'/resources/js', 0755, true);
+    (new Filesystem)->makeDirectory($tmp.'/resources/views', 0755, true);
+    file_put_contents($tmp.'/resources/js/TwoFactorSetupModal.vue', '<template><div v-html="qrCodeSvg"></div></template>');
+    file_put_contents($tmp.'/resources/views/qr.blade.php', '<div>{!! $qrCodeSvg !!}</div>');
+
+    $context = $this->fixtureContext('secure', ['base' => $tmp]);
+    $context = new ScanContext(
+        basePath: $tmp,
+        publicPath: $tmp.'/public',
+        environment: 'production',
+        config: $context->config,
+        router: $context->router,
+        productionEnvironments: ['production'],
+        codePaths: [],
+        modelPaths: [],
+        frontendPaths: [$tmp.'/resources/js', $tmp.'/resources/views'],
+        excludePaths: [],
+        parser: $context->parser,
+        classes: $context->classes,
+        stackDetector: $context->stackDetector,
+    );
+
+    expect($this->runCheck(new FrontendXssSinksCheck, $context))->toBeEmpty();
+
+    (new Filesystem)->deleteDirectory($tmp);
+});
+
 it('flags v-html with user input patterns', function () {
     $tmp = sys_get_temp_dir().'/lss-xss-'.bin2hex(random_bytes(4));
     (new Filesystem)->makeDirectory($tmp.'/resources/js', 0755, true);

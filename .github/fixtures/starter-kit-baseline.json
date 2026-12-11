@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "findings": [
+    {
+      "id": "LSS080",
+      "fingerprint": "7e1702ed493d78aa",
+      "title": "Authentication route without rate limiting",
+      "file": "vendor/laravel/fortify/src/Http/Controllers/PasswordResetLinkController.php",
+      "reason": "Stock Laravel starter kits use Fortify, which does not throttle POST /forgot-password. Accepted for the starter-kit smoke test; applications should add their own throttle."
+    },
+    {
+      "id": "LSS080",
+      "fingerprint": "7f4a92638ed6f378",
+      "title": "Authentication route without rate limiting",
+      "file": "vendor/laravel/fortify/src/Http/Controllers/NewPasswordController.php",
+      "reason": "Stock Laravel starter kits use Fortify, which does not throttle POST /reset-password. Accepted for the starter-kit smoke test."
+    },
+    {
+      "id": "LSS080",
+      "fingerprint": "79067ffde75dbfec",
+      "title": "Authentication route without rate limiting",
+      "file": "vendor/laravel/fortify/src/Http/Controllers/RegisteredUserController.php",
+      "reason": "Stock Laravel starter kits use Fortify, which does not throttle POST /register. Accepted for the starter-kit smoke test."
+    }
+  ]
+}

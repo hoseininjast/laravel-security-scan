@@ -22,7 +22,7 @@ or **Added** with the check ID.
   - LSS120 Front-end `VITE_`/`MIX_` env vars with secret-like names (reports variable names only, never values)
   - LSS121 Source maps under `public/build`, `public/js`, `public/css` in production (review)
   - LSS122 `public/hot` (Vite dev server URL) in production (review, production only)
-  - LSS123 Inertia sharing entire models/collections, `config()` or `env()` with the front-end (review)
+  - LSS123 Inertia sharing entire models, `config()` or `env()` with the front-end (review)
   - LSS124 `Inertia::render()` receiving whole models/collections (review)
   - LSS125 Ziggy configured without `only`/`except`/`groups`, exposing every route including admin and internal (review)
   - LSS126 XSS sinks with dynamic data: Vue `v-html`, React `dangerouslySetInnerHTML`, Blade `{!! !!}` (review)
@@ -33,7 +33,11 @@ or **Added** with the check ID.
 - `ScanContext` gains `codePaths`, `modelPaths`, `frontendPaths` and a `StackDetector`; existing checks keep their
   behaviour.
 - CI installs the package into fresh Inertia (Vue and React) and Livewire starter kits in addition to the plain
-  Laravel 10–13 apps.
+  Laravel 10–13 apps. The starter-kit jobs accept only the three stock Fortify routes that ship without rate
+  limiting (LSS080) through a committed baseline; any other finding fails the job.
+- Stock applications stay quiet: `session()->get()`/`request()->all()` are not mistaken for Eloquent collections,
+  `collect([...])` of scalars is not flagged, public-by-design variables (`VITE_PUSHER_APP_KEY`,
+  `*_PUBLISHABLE_KEY`) are skipped by LSS120, and Fortify's server-generated `qrCodeSvg` is skipped by LSS126.
 
 ## [2.0.0] - 2026-12-11
 

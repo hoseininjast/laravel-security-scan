@@ -8,13 +8,13 @@ use Hoseininjast\SecurityScan\Finding;
 use Hoseininjast\SecurityScan\FindingKind;
 use Hoseininjast\SecurityScan\ScanContext;
 use Hoseininjast\SecurityScan\Severity;
+use Hoseininjast\SecurityScan\Support\EloquentData;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
 
 /**
  * HandleInertiaRequests::share() sharing whole models/config/env (e.g. 'user' => $request->user()
- * without ->only(), config(), env()), and controllers passing whole Eloquent models or ->get()
- * collections straight into Inertia::render(). Heuristic, so review.
+ * without ->only(), config(), env()). Inertia::render() is covered by LSS124. Heuristic, so review.
  */
 final class InertiaShareCheck extends AbstractCheck
 {
@@ -35,7 +35,7 @@ final class InertiaShareCheck extends AbstractCheck
 
     public function description(): string
     {
-        return 'Inertia\'s share() method and Inertia::render() pass data directly to the front-end as JSON. '
+        return 'Inertia\'s share() method passes data directly to the front-end as JSON. '
             .'Sharing entire Eloquent models (e.g. $request->user() without ->only()) exposes all model attributes '
             .'including sensitive ones (password hashes, tokens, internal flags). Similarly, sharing config() or env() '
             .'can leak secrets. This is a static heuristic: it flags suspicious patterns for human review.';
@@ -96,7 +96,7 @@ final class InertiaShareCheck extends AbstractCheck
                     continue;
                 }
 
-                yield from $this->checkShareMethod($method, $relative, $context);
+                yield from $this->checkShareMethod($method, $relative);
             }
 
             // 2. Check for Inertia::share() static calls (e.g. in boot() methods)
@@ -112,23 +112,7 @@ final class InertiaShareCheck extends AbstractCheck
                     continue;
                 }
 
-                yield from $this->checkShareCall($call, $relative, $context);
-            }
-
-            // 3. Check controllers for Inertia::render() with whole models/collections
-            $renderCalls = $finder->find($ast, fn (Node $n): bool => $n instanceof Node\Expr\StaticCall
-                && $n->class instanceof Node\Name
-                && $this->isInertiaClass($n->class)
-                && $n->name instanceof Node\Identifier
-                && strtolower($n->name->toString()) === 'render'
-            );
-
-            foreach ($renderCalls as $call) {
-                if (! $call instanceof Node\Expr\StaticCall) {
-                    continue;
-                }
-
-                yield from $this->checkRenderCall($call, $relative, $context);
+                yield from $this->checkShareCall($call, $relative);
             }
         }
     }
@@ -143,7 +127,7 @@ final class InertiaShareCheck extends AbstractCheck
     }
 
     /** @return iterable<Finding> */
-    private function checkShareMethod(Node\Stmt\ClassMethod $method, string $file, ScanContext $context): iterable
+    private function checkShareMethod(Node\Stmt\ClassMethod $method, string $file): iterable
     {
         $returnStmt = $this->findReturn($method->stmts ?? []);
         if ($returnStmt === null || ! $returnStmt->expr instanceof Node\Expr\Array_) {
@@ -192,7 +176,7 @@ final class InertiaShareCheck extends AbstractCheck
             }
 
             // Check for whole model/collection returns (e.g. Model::all(), Model::get(), $model->relationship)
-            if ($this->isWholeModelOrCollection($value)) {
+            if (EloquentData::isWholeModelOrCollection($value)) {
                 yield $this->finding(
                     "share() returns a whole Eloquent model/collection for key '{$key}'. "
                     .'This may expose sensitive attributes to the front-end.',
@@ -206,7 +190,7 @@ final class InertiaShareCheck extends AbstractCheck
     }
 
     /** @return iterable<Finding> */
-    private function checkShareCall(Node\Expr\StaticCall $call, string $file, ScanContext $context): iterable
+    private function checkShareCall(Node\Expr\StaticCall $call, string $file): iterable
     {
         $args = $call->getArgs();
 
@@ -281,7 +265,7 @@ final class InertiaShareCheck extends AbstractCheck
         }
 
         // Check for whole model/collection returns (e.g. Model::all(), Model::get(), $model->relationship)
-        if ($this->isWholeModelOrCollection($value)) {
+        if (EloquentData::isWholeModelOrCollection($value)) {
             yield $this->finding(
                 "Inertia::share() returns a whole Eloquent model/collection for key '{$key}'. "
                 .'This may expose sensitive attributes to the front-end.',
@@ -290,44 +274,6 @@ final class InertiaShareCheck extends AbstractCheck
                 line: $value->getStartLine(),
                 kind: FindingKind::Review,
             );
-        }
-    }
-
-    /** @return iterable<Finding> */
-    private function checkRenderCall(Node\Expr\StaticCall $call, string $file, ScanContext $context): iterable
-    {
-        $args = $call->getArgs();
-
-        // Inertia::render(component, props) - check the second argument (props)
-        if (count($args) < 2) {
-            return;
-        }
-
-        $props = $args[1]->value;
-
-        if (! $props instanceof Node\Expr\Array_) {
-            return;
-        }
-
-        foreach ($props->items as $item) {
-            if (! $item instanceof Node\Expr\ArrayItem) {
-                continue;
-            }
-
-            $value = $item->value;
-            $key = $item->key instanceof Node\Scalar\String_ ? $item->key->value : 'unknown';
-
-            // Check for whole model/collection passed directly
-            if ($this->isWholeModelOrCollection($value)) {
-                yield $this->finding(
-                    "Inertia::render() passes a whole Eloquent model/collection for prop '{$key}'. "
-                    .'This may expose sensitive attributes to the front-end. Use API Resources or ->only() to transform.',
-                    key: $file.':render:model:'.$key,
-                    file: $file,
-                    line: $value->getStartLine(),
-                    kind: FindingKind::Review,
-                );
-            }
         }
     }
 
@@ -481,36 +427,5 @@ final class InertiaShareCheck extends AbstractCheck
         }
 
         return $results;
-    }
-
-    private function isWholeModelOrCollection(Node\Expr $expr): bool
-    {
-        // Model::all(), Model::get(), Model::query()->get(), $model->relationship, collect([...])
-        if ($expr instanceof Node\Expr\MethodCall) {
-            $method = $expr->name instanceof Node\Identifier ? strtolower($expr->name->toString()) : '';
-            if (in_array($method, ['all', 'get', 'pluck'], true)) {
-                return true;
-            }
-            // Check for relationship access without constraints
-            if (in_array($method, ['load', 'with'], true)) {
-                return true;
-            }
-        }
-
-        if ($expr instanceof Node\Expr\StaticCall) {
-            $method = $expr->name instanceof Node\Identifier ? strtolower($expr->name->toString()) : '';
-            if (in_array($method, ['all', 'get', 'query'], true)) {
-                return true;
-            }
-        }
-
-        // collect() helper
-        if ($expr instanceof Node\Expr\FuncCall && $expr->name instanceof Node\Name) {
-            if (strtolower($expr->name->toString()) === 'collect') {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

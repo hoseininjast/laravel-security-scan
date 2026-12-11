@@ -390,6 +390,7 @@ Every check has a stable ID. Severity is the default; some checks lower it for s
 **Can false-positive when:**
 
 - Variable name matches pattern but value is not secret (e.g. VITE_APP_NAME, VITE_PUBLIC_KEY).
+- Variable is public by design and skipped (e.g. VITE_PUSHER_APP_KEY, VITE_STRIPE_PUBLISHABLE_KEY).
 - User intentionally exposes a public key (e.g. VITE_STRIPE_PUBLISHABLE_KEY).
 - .env.example has a placeholder but real .env uses a different (non-prefixed) name.
 - The variable is used only in server-side code despite the prefix (unusual but possible).
@@ -432,7 +433,7 @@ Every check has a stable ID. Severity is the default; some checks lower it for s
 
 **Inertia sharing entire models or config/env** · default severity: medium
 
-**Why it matters:** Inertia's share() method and Inertia::render() pass data directly to the front-end as JSON. Sharing entire Eloquent models (e.g. $request->user() without ->only()) exposes all model attributes including sensitive ones (password hashes, tokens, internal flags). Similarly, sharing config() or env() can leak secrets. This is a static heuristic: it flags suspicious patterns for human review.
+**Why it matters:** Inertia's share() method passes data directly to the front-end as JSON. Sharing entire Eloquent models (e.g. $request->user() without ->only()) exposes all model attributes including sensitive ones (password hashes, tokens, internal flags). Similarly, sharing config() or env() can leak secrets. This is a static heuristic: it flags suspicious patterns for human review.
 
 **How to fix:** In HandleInertiaRequests::share(), use ->only() to select specific attributes: $request->user()->only('id', 'name', 'email'). Avoid sharing config() or env() directly; extract only the non-sensitive values you need. In controllers, transform models via API Resources or ->only() before passing to Inertia::render().
 
@@ -493,6 +494,7 @@ Every check has a stable ID. Severity is the default; some checks lower it for s
 - Variable comes from trusted admin-only CMS, not user input.
 - v-html/dangerouslySetInnerHTML used with a constant/literal string.
 - Blade {!! !!} wraps a known-safe helper like e(), __(), or a trusted component.
+- Value is server-generated markup, such as the qrCodeSvg prop from Fortify's two-factor setup.
 - The data flows through a sanitization utility that this static check cannot trace.
 
 **Docs:** <https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html>

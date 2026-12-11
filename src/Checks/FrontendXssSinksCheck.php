@@ -21,6 +21,12 @@ final class FrontendXssSinksCheck extends AbstractCheck
         '__', 'trans', 'trans_choice', 'lang', 'Str::', 'Illuminate\\Support\\Str::',
     ];
 
+    /**
+     * Server-generated SVG props from Laravel Fortify's two-factor setup. Fortify builds the
+     * QR code itself (BaconQrCode) and passes the markup as an already-trusted string.
+     */
+    private const TRUSTED_GENERATED_MARKUP = ['qrcodesvg'];
+
     public function id(): string
     {
         return 'LSS126';
@@ -64,6 +70,7 @@ final class FrontendXssSinksCheck extends AbstractCheck
             'Variable comes from trusted admin-only CMS, not user input.',
             'v-html/dangerouslySetInnerHTML used with a constant/literal string.',
             'Blade {!! !!} wraps a known-safe helper like e(), __(), or a trusted component.',
+            'Value is server-generated markup, such as the qrCodeSvg prop from Fortify\'s two-factor setup.',
             'The data flows through a sanitization utility that this static check cannot trace.',
         ];
     }
@@ -167,6 +174,10 @@ final class FrontendXssSinksCheck extends AbstractCheck
 
     private function isSafeVueExpression(string $expr): bool
     {
+        if ($this->isTrustedGeneratedMarkup($expr)) {
+            return true;
+        }
+
         // Literal strings
         if (preg_match('/^["\'].*["\']$/', $expr)) {
             return true;
@@ -227,6 +238,10 @@ final class FrontendXssSinksCheck extends AbstractCheck
 
     private function isSafeReactExpression(string $expr): bool
     {
+        if ($this->isTrustedGeneratedMarkup($expr)) {
+            return true;
+        }
+
         // Literal strings
         if (preg_match('/^["\'].*["\']$/', $expr) || preg_match('/^`.*`$/', $expr)) {
             return true;
@@ -281,6 +296,10 @@ final class FrontendXssSinksCheck extends AbstractCheck
 
     private function isSafeBladeExpression(string $expr): bool
     {
+        if ($this->isTrustedGeneratedMarkup($expr)) {
+            return true;
+        }
+
         // Literal strings
         if (preg_match('/^["\'].*["\']$/', $expr)) {
             return true;
@@ -304,5 +323,13 @@ final class FrontendXssSinksCheck extends AbstractCheck
         }
 
         return false;
+    }
+
+    private function isTrustedGeneratedMarkup(string $expr): bool
+    {
+        $normalized = strtolower(trim($expr));
+        $normalized = preg_replace('/^(?:this\.|\$this->|\$)/', '', $normalized) ?? $normalized;
+
+        return in_array($normalized, self::TRUSTED_GENERATED_MARKUP, true);
     }
 }

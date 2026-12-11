@@ -215,7 +215,7 @@ return [
         'remediation' => 'اسرار واقعی را به متغیرهای بدون پیشوند منتقل کنید (مثلاً STRIPE_SECRET_KEY به جای VITE_STRIPE_SECRET_KEY) و فقط از کد سمت سرور (کنترلرها، jobها، دستورات) به آن‌ها دسترسی داشته باشید. از VITE_* فقط برای تنظیمات واقعاً عمومی مثل آدرس API، feature flagها، یا کلیدهای عمومی استفاده کنید.',
         'false_positives' => [
             'نام متغیر با الگو مطابقت دارد اما مقدارش حساس نیست (مثلاً VITE_APP_NAME، VITE_PUBLIC_KEY).',
-            'کاربر عمداً یک کلید عمومی را exposé می‌کند (مثلاً VITE_STRIPE_PUBLISHABLE_KEY).',
+            'متغیر به‌طور پیش‌فرض عمومی است و رد می‌شود (مثلاً VITE_PUSHER_APP_KEY، VITE_STRIPE_PUBLISHABLE_KEY).',
             'فایل .env.example یک placeholder دارد اما .env واقعی از نام دیگری (بدون پیشوند) استفاده می‌کند.',
             'متغیر با وجود پیشوند فقط در کد سمت سرور استفاده می‌شود (نادر اما ممکن).',
         ],
@@ -242,8 +242,8 @@ return [
     ],
     'LSS123' => [
         'title' => 'Inertia کل مدل یا config/env را share می‌کند',
-        'description' => 'متد share() در Inertia و Inertia::render() داده‌ها را به صورت JSON مستقیماً به فرانت‌اند می‌فرستند. اشتراک‌گذاری کل مدل Eloquent (مثلاً $request->user() بدون ->only()) تمام attributeهای مدل شامل موارد حساس (هش رمز، توکن‌ها، flagهای داخلی) را expose می‌کند. به اشتراک‌گذاری config() یا env() هم می‌تواند اسرار را لو بدهد. این یک heuristic استاتیک است: الگوهای مشکوک را برای بازبینی انسانی علامت می‌زند.',
-        'remediation' => 'در HandleInertiaRequests::share() از ->only() برای انتخاب attributeهای خاص استفاده کنید: $request->user()->only(\'id\', \'name\', \'email\'). از اشتراک‌گذاری مستقیم config() یا env() خودداری کنید؛ فقط مقادیر غیرحساس مورد نیاز را استخراج کنید. در کنترلرها، مدل‌ها را قبل از پاس دادن به Inertia::render() از طریق API Resources یا ->only() transform کنید.',
+        'description' => 'متد share() در Inertia داده‌ها را به صورت JSON مستقیماً به فرانت‌اند می‌فرستد. اشتراک‌گذاری کل مدل Eloquent (مثلاً $request->user() بدون ->only()) تمام attributeهای مدل شامل موارد حساس (هش رمز، توکن‌ها، flagهای داخلی) را expose می‌کند. به اشتراک‌گذاری config() یا env() هم می‌تواند اسرار را لو بدهد. این یک heuristic استاتیک است: الگوهای مشکوک را برای بازبینی انسانی علامت می‌زند. برای Inertia::render() بررسی LSS124 را ببینید.',
+        'remediation' => 'در HandleInertiaRequests::share() از ->only() برای انتخاب attributeهای خاص استفاده کنید: $request->user()->only(\'id\', \'name\', \'email\'). از اشتراک‌گذاری مستقیم config() یا env() خودداری کنید؛ فقط مقادیر غیرحساس مورد نیاز را استخراج کنید.',
         'false_positives' => [
             'مدل هیچ attribute حساسی ندارد (مثلاً یک lookup table ساده).',
             'config()/env() فقط مقادیر غیرحساس برمی‌گرداند (مثلاً config("app.name")، env("APP_ENV")).',
@@ -282,6 +282,7 @@ return [
             'متغیر از CMS قابل اعتماد admin-only می‌آید، نه از ورودی کاربر.',
             'v-html/dangerouslySetInnerHTML با یک string constant/literal استفاده شده.',
             'Blade {!! !!} یک helper شناخته‌شده‌ی امن مثل e()، __()، یا یک component قابل اعتماد را wrap می‌کند.',
+            'مقدار markup تولیدشده توسط سرور است، مثل prop qrCodeSvg در راه‌اندازی two-factor فورتیفای.',
             'داده از یک utility sanitization می‌گذرد که این بررسی استاتیک نمی‌تواند رد یابی کند.',
         ],
     ],

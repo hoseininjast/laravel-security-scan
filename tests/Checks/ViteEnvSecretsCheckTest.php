@@ -63,6 +63,40 @@ it('accepts VITE_ and MIX_ variables without secret-like names', function () {
     (new Filesystem)->deleteDirectory($tmp);
 });
 
+it('accepts public-by-design front-end variables', function () {
+    $tmp = sys_get_temp_dir().'/lss-vite-'.bin2hex(random_bytes(4));
+    (new Filesystem)->makeDirectory($tmp, 0755, true);
+    file_put_contents($tmp.'/.env', implode("\n", [
+        'VITE_PUSHER_APP_KEY="${PUSHER_APP_KEY}"',
+        'VITE_PUSHER_APP_CLUSTER="${PUSHER_APP_CLUSTER}"',
+        'VITE_STRIPE_PUBLISHABLE_KEY=pk_live_example',
+        'MIX_PUSHER_APP_SECRET=real-secret',
+        '',
+    ]));
+
+    $context = $this->fixtureContext('secure', ['base' => $tmp]);
+    $context = new ScanContext(
+        basePath: $tmp,
+        publicPath: $tmp.'/public',
+        environment: 'production',
+        config: $context->config,
+        router: $context->router,
+        productionEnvironments: ['production'],
+        codePaths: [],
+        modelPaths: [],
+        frontendPaths: [$tmp.'/resources/js', $tmp.'/resources/views'],
+        excludePaths: [],
+        parser: $context->parser,
+        classes: $context->classes,
+        stackDetector: $context->stackDetector,
+    );
+
+    expect(findingKeys($this->runCheck(new ViteEnvSecretsCheck, $context)))
+        ->toBe(['.env:MIX_PUSHER_APP_SECRET']);
+
+    (new Filesystem)->deleteDirectory($tmp);
+});
+
 it('ignores non-VITE_/MIX_ variables', function () {
     $tmp = sys_get_temp_dir().'/lss-vite-'.bin2hex(random_bytes(4));
     (new Filesystem)->makeDirectory($tmp, 0755, true);
