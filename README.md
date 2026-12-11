@@ -217,6 +217,13 @@ visitor or every signed-in user in.
 | [LSS100](docs/checks.md#lss100) | Weak bcrypt rounds or Argon2 settings | 🟠 medium | ✓ |
 | [LSS101](docs/checks.md#lss101) | Sanctum wildcard stateful domains, tokens that never expire | 🟠 medium | |
 | [LSS110](docs/checks.md#lss110) | `composer audit` advisories and abandoned packages | 🔴 high | |
+| [LSS120](docs/checks.md#lss120) | Front-end `VITE_`/`MIX_` env vars with secret-like names | 🔴 high | |
+| [LSS121](docs/checks.md#lss121) | Source maps exposed in production · *review* | 🟠 medium | ✓ |
+| [LSS122](docs/checks.md#lss122) | Vite dev server URL (`public/hot`) in production · *review* | 🔴 high | ✓ |
+| [LSS123](docs/checks.md#lss123) | Inertia sharing entire models, collections, config or env · *review* | 🟠 medium | |
+| [LSS124](docs/checks.md#lss124) | `Inertia::render()` receiving whole models or collections · *review* | 🟠 medium | |
+| [LSS125](docs/checks.md#lss125) | Ziggy exposing all routes, including admin and internal · *review* | 🟠 medium | |
+| [LSS126](docs/checks.md#lss126) | XSS sinks (`v-html`, `dangerouslySetInnerHTML`, `{!! !!}`) with dynamic data · *review* | 🟠 medium | |
 
 The [check reference](docs/checks.md) explains each risk, the fix, and **every known way the check can be wrong**.
 
@@ -364,6 +371,7 @@ configuration.
 | `production_environments` | `['production', 'prod']` | `APP_ENV` values that enable production-only checks. |
 | `code_paths` | `['app', 'routes']` | Directories scanned for raw SQL and `Model::unguard()`. |
 | `model_paths` | `['app']` | Directories scanned for Eloquent models. |
+| `frontend_paths` | `['resources/js', 'resources/views']` | Directories scanned for Vue/JSX/Blade XSS sinks. Stack detection (Inertia, Ziggy, Livewire, Vite) is automatic. |
 | `baseline` | `security-scan-baseline.json` | Default baseline path for `--baseline`. |
 | `disabled` | `[]` | Check IDs to skip, for example `['LSS061']`. |
 | `checks` | `[]` | Your own check classes implementing `Hoseininjast\SecurityScan\Contracts\Check`. |

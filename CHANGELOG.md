@@ -11,6 +11,30 @@ or **Added** with the check ID.
 
 ## [Unreleased]
 
+### Added
+
+- **Front-end scanning.** The scanner now detects the application's stack (Inertia, Ziggy, Livewire, Vite+Vue/React)
+  from `composer.json`/`package.json` and scans front-end sources, without running any JavaScript or Node tooling.
+  New options:
+  - `frontend_paths` (default: `resources/js`, `resources/views`) and `code_paths`/`model_paths` overrides in
+    `config/security-scan.php`.
+- Checks:
+  - LSS120 Front-end `VITE_`/`MIX_` env vars with secret-like names (reports variable names only, never values)
+  - LSS121 Source maps under `public/build`, `public/js`, `public/css` in production (review)
+  - LSS122 `public/hot` (Vite dev server URL) in production (review, production only)
+  - LSS123 Inertia sharing entire models/collections, `config()` or `env()` with the front-end (review)
+  - LSS124 `Inertia::render()` receiving whole models/collections (review)
+  - LSS125 Ziggy configured without `only`/`except`/`groups`, exposing every route including admin and internal (review)
+  - LSS126 XSS sinks with dynamic data: Vue `v-html`, React `dangerouslySetInnerHTML`, Blade `{!! !!}` (review)
+- Persian translations for all seven new checks.
+
+### Changed
+
+- `ScanContext` gains `codePaths`, `modelPaths`, `frontendPaths` and a `StackDetector`; existing checks keep their
+  behaviour.
+- CI installs the package into fresh Inertia (Vue and React) and Livewire starter kits in addition to the plain
+  Laravel 10–13 apps.
+
 ## [2.0.0] - 2026-12-11
 
 ### Added

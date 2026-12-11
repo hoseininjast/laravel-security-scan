@@ -71,9 +71,9 @@ it('runs production-only checks when the environment is production', function ()
 it('exits non-zero in CI mode only for findings at or above the threshold', function () {
     expect(scan(['--ci' => true])[0])->toBe(1);
 
-    // Without the public/ files, CSRF and mass assignment checks, the insecure fixture has medium findings
-    // but no high ones (production-only checks are skipped in the testing environment).
-    config(['security-scan.disabled' => ['LSS010', 'LSS031', 'LSS060']]);
+    // Without the public/ files, CSRF, mass assignment, and VITE secret checks, the insecure fixture
+    // has medium findings but no high ones (production-only checks are skipped in the testing environment).
+    config(['security-scan.disabled' => ['LSS010', 'LSS031', 'LSS060', 'LSS120']]);
 
     expect(scan(['--ci' => true, '--severity' => 'medium'])[0])->toBe(1)
         ->and(scan(['--ci' => true, '--severity' => 'high'])[0])->toBe(0)

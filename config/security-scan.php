@@ -27,6 +27,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Front-end scan paths
+    |--------------------------------------------------------------------------
+    |
+    | Directories scanned for front-end checks (Inertia, Livewire, Ziggy, Vite,
+    | Vue, React, Blade XSS sinks). Paths are relative to the application base
+    | path. The scanner never descends into node_modules or vendor.
+    |
+    */
+
+    'frontend_paths' => ['resources/js', 'resources/views'],
+
+    'exclude_paths' => [],
+
+    /*
+    |--------------------------------------------------------------------------
     | Baseline
     |--------------------------------------------------------------------------
     |

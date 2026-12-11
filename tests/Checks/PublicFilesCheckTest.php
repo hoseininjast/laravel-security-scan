@@ -43,8 +43,19 @@ it('flags a .git directory inside public', function () {
 
     $context = $this->fixtureContext('secure', ['public' => $this->tmp.'/public']);
     $context = new ScanContext(
-        $this->tmp, $this->tmp.'/public', 'production', $context->config, $context->router,
-        ['production'], [], [], $context->parser, $context->classes,
+        basePath: $this->tmp,
+        publicPath: $this->tmp.'/public',
+        environment: 'production',
+        config: $context->config,
+        router: $context->router,
+        productionEnvironments: ['production'],
+        codePaths: [],
+        modelPaths: [],
+        frontendPaths: [],
+        excludePaths: [],
+        parser: $context->parser,
+        classes: $context->classes,
+        stackDetector: $context->stackDetector,
     );
 
     expect(findingKeys($this->runCheck(new PublicSensitiveFilesCheck, $context)))->toContain('dir:public/.git');
@@ -55,8 +66,19 @@ it('flags a storage link that exposes all of storage, but not the standard link'
 
     $base = $this->fixtureContext('secure');
     $context = new ScanContext(
-        $this->tmp, $this->tmp.'/public', 'production', $base->config, $base->router,
-        ['production'], [], [], $base->parser, $base->classes,
+        basePath: $this->tmp,
+        publicPath: $this->tmp.'/public',
+        environment: 'production',
+        config: $base->config,
+        router: $base->router,
+        productionEnvironments: ['production'],
+        codePaths: [],
+        modelPaths: [],
+        frontendPaths: [],
+        excludePaths: [],
+        parser: $base->parser,
+        classes: $base->classes,
+        stackDetector: $base->stackDetector,
     );
 
     $keys = findingKeys($this->runCheck(new PublicSensitiveFilesCheck, $context));

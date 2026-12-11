@@ -39,8 +39,19 @@ it('keeps fingerprints stable when lines move', function () {
 
     $base = $this->fixtureContext('insecure');
     $context = new ScanContext(
-        $tmp, $tmp.'/public', 'production', $base->config, $base->router,
-        ['production'], [$tmp.'/app'], [$tmp.'/app'], $base->parser, $base->classes,
+        basePath: $tmp,
+        publicPath: $tmp.'/public',
+        environment: 'production',
+        config: $base->config,
+        router: $base->router,
+        productionEnvironments: ['production'],
+        codePaths: [$tmp.'/app'],
+        modelPaths: [$tmp.'/app'],
+        frontendPaths: [],
+        excludePaths: [],
+        parser: $base->parser,
+        classes: $base->classes,
+        stackDetector: $base->stackDetector,
     );
     $after = $this->runCheck($check, $context)[0];
 

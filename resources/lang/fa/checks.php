@@ -209,4 +209,80 @@ return [
             'پکیج فقط وابستگی dev است و در production نصب نمی‌شود (composer install --no-dev).',
         ],
     ],
+    'LSS120' => [
+        'title' => 'متغیرهای env با پیشوند فرانت‌اند و نام حساس',
+        'description' => 'متغیرهای با پیشوند VITE_ یا MIX_ در زمان build در bundle جاوااسکریپت عمومی جایگذاری می‌شوند. اگر نام آن‌ها حساس باشد (SECRET، PRIVATE، PASSWORD، DB_، AWS_SECRET، STRIPE_SECRET، TOKEN، KEY و...)، این اسرار برای هر کسی که فایل‌های فرانت‌اند را بارگذاری کند قابل مشاهده می‌شوند. این بررسی فقط نام متغیر را گزارش می‌دهد، هرگز مقدار آن را نشان نمی‌دهد.',
+        'remediation' => 'اسرار واقعی را به متغیرهای بدون پیشوند منتقل کنید (مثلاً STRIPE_SECRET_KEY به جای VITE_STRIPE_SECRET_KEY) و فقط از کد سمت سرور (کنترلرها، jobها، دستورات) به آن‌ها دسترسی داشته باشید. از VITE_* فقط برای تنظیمات واقعاً عمومی مثل آدرس API، feature flagها، یا کلیدهای عمومی استفاده کنید.',
+        'false_positives' => [
+            'نام متغیر با الگو مطابقت دارد اما مقدارش حساس نیست (مثلاً VITE_APP_NAME، VITE_PUBLIC_KEY).',
+            'کاربر عمداً یک کلید عمومی را exposé می‌کند (مثلاً VITE_STRIPE_PUBLISHABLE_KEY).',
+            'فایل .env.example یک placeholder دارد اما .env واقعی از نام دیگری (بدون پیشوند) استفاده می‌کند.',
+            'متغیر با وجود پیشوند فقط در کد سمت سرور استفاده می‌شود (نادر اما ممکن).',
+        ],
+    ],
+    'LSS121' => [
+        'title' => 'Source map در production در دسترس است',
+        'description' => 'فایل‌های source map (.map) به هر کسی اجازه می‌دهند کد اصلی TypeScript، Vue یا React را از bundle minified شده بازیابی کند. این منطق داخلی، endpointهای API، نام متغیرها و کامنت‌ها را فاش می‌کند که می‌تواند مهاجم را یاری دهد. آن‌ها هرگز نباید در production deploy شوند.',
+        'remediation' => 'ابزار build خود را (Vite، Mix، Webpack) طوری تنظیم کنید که در production source map تولید نکند. برای Vite: build.sourcemap: false در vite.config.js برای حالت production. برای Laravel Mix: از mix.sourceMaps() استفاده نکنید یا فقط در development فعال کنید. اگر برای error tracking (Sentry و...) لازم است، مستقیماً به آن سرویس upload کنید به جای serve کردن عمومی.',
+        'false_positives' => [
+            'Source map عمداً برای debugging منتشر شده (ندیر؛ توصیه نمی‌شود).',
+            'دایرکتوری خروجی build به جای دیگری symlink شده؛ فایل‌های .map وجود دارند اما وب‌سرور آن‌ها را serve نمی‌کند.',
+            'Source map در محیط non-production وجود دارد که اسکن با APP_ENV=production در برابر آن اجرا شده.',
+        ],
+    ],
+    'LSS122' => [
+        'title' => 'URL سرور dev وایت (public/hot) در production در دسترس است',
+        'description' => 'فایل public/hot توسط سرور توسعه Vite ساخته شده و شامل URL سرور dev است (مثلاً http://localhost:5173). وقتی در production وجود داشته باشد، پلاگین Vite لاراول سعی می‌کند assetها را از سرور dev بارگذاری کند به جای فایل‌های build شده، که باعث assetهای شکسته و لو رفتن URLهای داخلی dev می‌شود. همچنین نشان می‌دهد build production اجرا نشده یا ناقص بوده.',
+        'remediation' => 'مطمئن شوید در deployment دستور `npm run build` (یا `vite build`) اجرا می‌شود تا assetهای production تولید شوند. فایل public/hot هرگز نباید commit شود؛ آن را به .gitignore اضافه کنید. اگر از Laravel Forge یا مشابه استفاده می‌کنید، مرحله build را در اسکریپت deployment بررسی کنید.',
+        'false_positives' => [
+            'فایل به اشتباه commit شده اما Vite در production استفاده نمی‌شود (assetها از public/build serve می‌شوند).',
+            'public/hot یک symlink به یک مکان dev-only است که در production 404 می‌دهد.',
+            'اسکن در برابر محیط non-production اجرا شده با APP_ENV=production.',
+        ],
+    ],
+    'LSS123' => [
+        'title' => 'Inertia کل مدل یا config/env را share می‌کند',
+        'description' => 'متد share() در Inertia و Inertia::render() داده‌ها را به صورت JSON مستقیماً به فرانت‌اند می‌فرستند. اشتراک‌گذاری کل مدل Eloquent (مثلاً $request->user() بدون ->only()) تمام attributeهای مدل شامل موارد حساس (هش رمز، توکن‌ها، flagهای داخلی) را expose می‌کند. به اشتراک‌گذاری config() یا env() هم می‌تواند اسرار را لو بدهد. این یک heuristic استاتیک است: الگوهای مشکوک را برای بازبینی انسانی علامت می‌زند.',
+        'remediation' => 'در HandleInertiaRequests::share() از ->only() برای انتخاب attributeهای خاص استفاده کنید: $request->user()->only(\'id\', \'name\', \'email\'). از اشتراک‌گذاری مستقیم config() یا env() خودداری کنید؛ فقط مقادیر غیرحساس مورد نیاز را استخراج کنید. در کنترلرها، مدل‌ها را قبل از پاس دادن به Inertia::render() از طریق API Resources یا ->only() transform کنید.',
+        'false_positives' => [
+            'مدل هیچ attribute حساسی ندارد (مثلاً یک lookup table ساده).',
+            'config()/env() فقط مقادیر غیرحساس برمی‌گرداند (مثلاً config("app.name")، env("APP_ENV")).',
+            'داده‌های share شده فقط در کامپوننت‌هایی استفاده می‌شوند که آن‌ها را render نمی‌کنند (احتمال کم اما ممکن).',
+            'مدل از $hidden/$visible برای محافظت از فیلدهای حساس استفاده می‌کند (این بررسی نمی‌تواند آن را تایید کند).',
+        ],
+    ],
+    'LSS124' => [
+        'title' => 'Inertia::render() مدل یا collection کامل می‌گیرد',
+        'description' => 'پاس دادن کل مدل Eloquent یا collectionهای ->get() مستقیماً به Inertia::render() تمام attributeهای مدل را به عنوان JSON در اختیار فرانت‌اند قرار می‌دهد. این می‌تواند داده‌های حساس مثل هش رمز، remember_token، flagهای داخلی، یا pivotها را لو بدهد. این بررسی چنین الگوهای را برای بازبینی علامت می‌زند.',
+        'remediation' => 'داده‌ها را قبل از پاس دادن به Inertia::render() transform کنید: از API Resources استفاده کنید (ModelResource::collection())، یا ->only() برای انتخاب attributeهای خاص، یا آرایه‌های سفارشی. مثال: $users = User::all()->map(fn ($u) => [\'id\' => $u->id, \'name\' => $u->name]);',
+        'false_positives' => [
+            '$hidden/$visible مدل فیلدهای حساس را محافظت می‌کند (این بررسی نمی‌تواند تایید کند).',
+            'Collection قبلاً از طریق API Resources transform شده (بررسی نمی‌تواند استفاده از resource را تشخیص دهد).',
+            'داده فقط در کامپوننت‌های غير-render شده یا برای منطق client-side که نمایش نمی‌دهد استفاده می‌شود.',
+            'مدل واقعاً هیچ attribute حساسی ندارد (مثلاً یک lookup table مثل Category).',
+        ],
+    ],
+    'LSS125' => [
+        'title' => 'Ziggy تمام مسیرها را شامل admin/internal expose می‌کند',
+        'description' => 'Ziggy مسیرهای لاراول را به جاوااسکریپت expose می‌کند. به صورت پیش‌فرض، تمام مسیرها شامل admin، internal، و debug export می‌شوند. این ساختار URL، نام پارامترها، و endpointهای потенسیالاً حساس را به هر کسی که فرانت‌اند را بارگذاری کند نشان می‌دهد. از "only"، "except"، یا "groups" برای محدود کردن مسیرهای expose شده استفاده کنید.',
+        'remediation' => 'در config/ziggy.php (یا ZiggyServiceProvider) مسیرهای expose شده را محدود کنید: \'only\' => [\'frontend.*\', \'api.public.*\'], \'except\' => [\'admin.*\', \'telescope.*\', \'horizon.*\', \'_ignition/*\'], یا \'groups\' => [\'web\', \'api\'] (گروه admin را مستثنی کنید). یا config Ziggy را publish کنید و مسیرها را صریحاً تنظیم کنید.',
+        'false_positives' => [
+            'تمام مسیرها عمداً عمومی هستند (هیچ ناحیه admin/internal وجود ندارد).',
+            'مسیرهای admin پشت middleware auth هستند؛ expose شدن نام/پارامتر مسیر قابل قبول است.',
+            'الگوی "except" در config توسط این بررسی استاتیک تشخیص داده نمی‌شود (مثلاً regex patterns).',
+            'Ziggy فقط در contextی استفاده می‌شود که expose شدن مسیرها نگرانی نیست.',
+        ],
+    ],
+    'LSS126' => [
+        'title' => 'Sinkهای XSS با داده پویا در قالب‌های فرانت‌اند',
+        'description' => 'الگوهای خاص فرانت‌اند HTML خام را بدون escaping render می‌کنند که اگر داده قابل کنترل کاربر باشد، ریسک XSS ایجاد می‌کنند. این بررسی موارد زیر را علامت می‌زند: v-html در Vue (.vue)، dangerouslySetInnerHTML در React (.jsx/.tsx)، و {!! $var !!} در Blade. از helperهای شناخته‌شده‌ی امن و literalها صرف‌نظر می‌کند. یافتن‌ها به عنوان "بازبینی" علامت‌گذاری می‌شوند چون تحلیل استاتیک نمی‌تواند منبع داده را تایید کند.',
+        'remediation' => 'Vue: از v-html پرهیز کنید؛ از v-text یا interpolation ({{ }}) که escape می‌کنند استفاده کنید. اگر HTML الزامی است، server-side (مثلاً HTMLPurifier) یا client-side (DOMPurify) sanitize کنید. React: از dangerouslySetInnerHTML پرهیز کنید؛ از گزینه‌های امن استفاده کنید. اگر الزامی است، با DOMPurify sanitize کنید. Blade: از {{ }} (پیش‌فرض escape) به جای {!! !!} استفاده کنید. اگر HTML خام لازم است، اول sanitize کنید.',
+        'false_positives' => [
+            'محتوا قبل از پاس دادن به قالب server-side sanitize شده (مثلاً HTMLPurifier).',
+            'متغیر از CMS قابل اعتماد admin-only می‌آید، نه از ورودی کاربر.',
+            'v-html/dangerouslySetInnerHTML با یک string constant/literal استفاده شده.',
+            'Blade {!! !!} یک helper شناخته‌شده‌ی امن مثل e()، __()، یا یک component قابل اعتماد را wrap می‌کند.',
+            'داده از یک utility sanitization می‌گذرد که این بررسی استاتیک نمی‌تواند رد یابی کند.',
+        ],
+    ],
 ];

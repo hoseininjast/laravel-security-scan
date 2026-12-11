@@ -7,6 +7,7 @@ namespace Hoseininjast\SecurityScan;
 use Hoseininjast\SecurityScan\Support\ClassLocator;
 use Hoseininjast\SecurityScan\Support\CodeParser;
 use Hoseininjast\SecurityScan\Support\ComposerAuditRunner;
+use Hoseininjast\SecurityScan\Support\StackDetector;
 use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Routing\Router;
 
@@ -19,6 +20,8 @@ final class ScanContext
      * @param  list<string>  $productionEnvironments
      * @param  list<string>  $codePaths  Absolute directories scanned for PHP source (raw queries, models...).
      * @param  list<string>  $modelPaths  Absolute directories scanned for Eloquent models.
+     * @param  list<string>  $frontendPaths  Absolute directories scanned for front-end source (JS, Vue, Blade...).
+     * @param  list<string>  $excludePaths  Absolute directories/files to exclude from scanning.
      * @param  list<string>  $loadedProviders  Class names of service providers the application registered.
      */
     public function __construct(
@@ -30,11 +33,31 @@ final class ScanContext
         public readonly array $productionEnvironments,
         public readonly array $codePaths,
         public readonly array $modelPaths,
+        public readonly array $frontendPaths,
+        public readonly array $excludePaths,
         public readonly CodeParser $parser,
         public readonly ClassLocator $classes,
+        public readonly StackDetector $stackDetector,
         public readonly ?ComposerAuditRunner $composerAudit = null,
         public readonly array $loadedProviders = [],
     ) {}
+
+    /**
+     * Check if a given absolute path should be excluded from scanning.
+     */
+    public function isExcluded(string $absolutePath): bool
+    {
+        $path = str_replace('\\', '/', $absolutePath);
+
+        foreach ($this->excludePaths as $exclude) {
+            $exclude = str_replace('\\', '/', $exclude);
+            if ($path === $exclude || str_starts_with($path, rtrim($exclude, '/').'/')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     public function providerLoaded(string ...$classes): bool
     {

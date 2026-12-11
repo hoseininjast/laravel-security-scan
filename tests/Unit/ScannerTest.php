@@ -139,7 +139,21 @@ it('honours security-scan-ignore comments that give a reason', function () {
     ]));
 
     $context = $this->fixtureContext('secure');
-    $context = new ScanContext($base, $base.'/public', 'production', $context->config, $context->router, ['production'], [], [], $context->parser, $context->classes);
+    $context = new ScanContext(
+        basePath: $base,
+        publicPath: $base.'/public',
+        environment: 'production',
+        config: $context->config,
+        router: $context->router,
+        productionEnvironments: ['production'],
+        codePaths: [],
+        modelPaths: [],
+        frontendPaths: [],
+        excludePaths: [],
+        parser: $context->parser,
+        classes: $context->classes,
+        stackDetector: $context->stackDetector,
+    );
 
     $result = (new Scanner([
         fakeCheck('LSS901', fn ($c) => [

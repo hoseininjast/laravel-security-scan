@@ -100,19 +100,25 @@ jobs:
 
   # Installs the package into a stock `laravel new` skeleton of each major and expects no findings,
   # in local and in a hardened production setup. Catches false positives on real applications.
+  # Also runs against the Inertia (Vue, React) and Livewire starter kits, so the front-end checks
+  # (LSS120–LSS126) see real-world layouts and stay quiet on stock projects.
   fresh-app:
-    name: Fresh Laravel ${{ matrix.laravel }} app reports nothing
+    name: Fresh Laravel ${{ matrix.laravel }} app (${{ matrix.starter }}) reports nothing
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { laravel: '10', php: '8.3' }
-          - { laravel: '11', php: '8.4' }
-          - { laravel: '12', php: '8.4' }
-          - { laravel: '13', php: '8.5' }
+          - { laravel: '10', php: '8.3', starter: 'plain' }
+          - { laravel: '11', php: '8.4', starter: 'plain' }
+          - { laravel: '12', php: '8.4', starter: 'plain' }
+          - { laravel: '13', php: '8.5', starter: 'plain' }
+          # Starter kits ship with laravel/installer 12.
+          - { laravel: '12', php: '8.4', starter: 'react' }
+          - { laravel: '12', php: '8.4', starter: 'vue' }
+          - { laravel: '12', php: '8.4', starter: 'livewire' }
 
     steps:
       - uses: actions/checkout@v7
@@ -126,13 +132,23 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - name: Create the application
+      - name: Create the application (plain)
+        if: matrix.starter == 'plain'
         run: |
           composer config --global audit.block-insecure false
           composer create-project "laravel/laravel:^${{ matrix.laravel }}.0" app --prefer-dist --no-interaction --no-progress --no-scripts
           cd app
           cp .env.example .env
           php artisan key:generate --no-interaction
+
+      - name: Create the application (starter kit)
+        if: matrix.starter != 'plain'
+        run: |
+          composer config --global audit.block-insecure false
+          composer global require laravel/installer --no-interaction --no-progress
+          laravel new app --${{ matrix.starter }} --no-interaction --database=sqlite
+          cd app
+          php artisan key:generate --no-interaction || true
 
       - name: Install this package from the checkout
         working-directory: app
